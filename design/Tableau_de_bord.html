@@ -1,0 +1,601 @@
+<!DOCTYPE html><html lang="fr" dir="ltr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tableau de bord — Legal Office</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="262c2c7c528337ba===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#441AFF',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#3600E1',
+        'primary-container': '#F3EEFF',
+        'on-primary-container': '#130067',
+        'background': '#F5F1E9',
+        'on-background': '#111318',
+        'surface': '#FFFFFF',
+        'on-surface': '#111318',
+        'surface-subtle': '#FAF8F4',
+        'on-surface-subtle': '#484741',
+        'surface-muted': '#E6E2DA',
+        'on-surface-muted': '#31302B',
+        'on-surface-variant': '#605E58',
+        'outline': '#C9C6BF',
+        'outline-subtle': '#E6E2DA',
+        'success': '#166534',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#9A3412',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFEDD5',
+        'on-warning-container': '#7C2D12',
+        'error': '#93000A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+        'info': '#1E40AF',
+        'on-info': '#FFFFFF',
+        'info-container': '#DBEAFE',
+        'on-info-container': '#1E3A8A',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '10px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '28px',
+        'page-margin': '28px',
+      },
+      fontFamily: {
+        'headline': ['"Geist"', 'sans-serif'],
+        'title': ['"Geist"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-on-background/40 z-30 lg:hidden hidden" onclick="toggleSidebar()"></div>
+
+    <!-- Persistent Left Sidebar -->
+    <aside id="app-sidebar" class="fixed inset-y-0 start-0 z-40 w-64 min-h-screen bg-surface border-e border-outline-subtle flex flex-col justify-between -translate-x-full rtl:translate-x-full lg:translate-x-0 lg:rtl:translate-x-0 lg:static transition-transform duration-surface-enter">
+      <div class="flex flex-col">
+        <!-- Brand Header -->
+        <div class="h-16 px-5 flex items-center justify-between border-b border-outline-subtle">
+          <a href="../tableau-de-bord/TableauDeBord.html" class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center">
+              <i data-lucide="scale" class="w-4 h-4"></i>
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-tight">Legal Office</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">by BITA Agency</span>
+            </div>
+          </a>
+          <button type="button" onclick="toggleSidebar()" class="lg:hidden p-1.5 rounded text-on-surface-variant hover:bg-surface-subtle" aria-label="Fermer le menu">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="p-3 flex flex-col gap-1" aria-label="Navigation principale">
+          <a href="../tableau-de-bord/TableauDeBord.html" class="flex items-center gap-3 px-3 py-2 rounded bg-primary-container text-primary font-medium transition-colors duration-state-change">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg" data-i18n="nav_dashboard">Tableau de bord</span>
+          </a>
+          <a href="../clients/Clients.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">
+            <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg" data-i18n="nav_clients">Clients</span>
+          </a>
+          <a href="../dossiers/Dossiers.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">
+            <i data-lucide="briefcase" class="w-4 h-4 shrink-0"></i>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg" data-i18n="nav_cases">Dossiers</span>
+          </a>
+          <a href="../audiences-agenda/AudiencesAgenda.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">
+            <i data-lucide="gavel" class="w-4 h-4 shrink-0"></i>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg" data-i18n="nav_hearings">Audiences</span>
+          </a>
+          <a href="../audiences-agenda/AudiencesAgenda.html?view=agenda" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">
+            <i data-lucide="calendar" class="w-4 h-4 shrink-0"></i>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg" data-i18n="nav_agenda">Agenda</span>
+          </a>
+          <a href="../taches/Taches.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">
+            <i data-lucide="check-square" class="w-4 h-4 shrink-0"></i>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg" data-i18n="nav_tasks">Tâches</span>
+          </a>
+          <a href="../documents/Documents.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">
+            <i data-lucide="folder-open" class="w-4 h-4 shrink-0"></i>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg" data-i18n="nav_documents">Documents</span>
+          </a>
+          <a href="../honoraires-paiements/HonorairesPaiements.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">
+            <i data-lucide="wallet" class="w-4 h-4 shrink-0"></i>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg" data-i18n="nav_billing">Honoraires &amp; Paiements</span>
+          </a>
+          <a href="../rapports/Rapports.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">
+            <i data-lucide="bar-chart-2" class="w-4 h-4 shrink-0"></i>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg" data-i18n="nav_reports">Rapports</span>
+          </a>
+          <button type="button" onclick="openSettingsModal()" class="w-full flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change text-start">
+            <i data-lucide="settings" class="w-4 h-4 shrink-0"></i>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg" data-i18n="nav_settings">Paramètres</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Bottom User Profile -->
+      <div class="p-3 border-t border-outline-subtle">
+        <div class="flex items-center gap-3 px-2 py-2 rounded bg-surface-subtle">
+          <div class="w-8 h-8 rounded-full bg-primary-container text-primary flex items-center justify-center shrink-0 font-label text-label-sm">KB</div>
+          <div class="min-w-0 flex-1">
+            <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface truncate">Me. Karim Boudiaf</p>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant truncate">Associé gérant · Blida</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Navigation Bar -->
+      <header class="h-16 bg-surface border-b border-outline-subtle px-4 lg:px-page-margin flex items-center justify-between gap-4 sticky top-0 z-20">
+        <div class="flex items-center gap-3 flex-1 max-w-md">
+          <button type="button" onclick="toggleSidebar()" class="lg:hidden p-2 rounded border border-outline-subtle text-on-surface hover:bg-surface-subtle" aria-label="Ouvrir le menu">
+            <i data-lucide="menu" class="w-4 h-4"></i>
+          </button>
+          <div class="relative flex-1">
+            <span aria-hidden="true" class="absolute inset-y-0 start-3 flex items-center text-on-surface-variant pointer-events-none">
+              <i data-lucide="search" class="w-4 h-4"></i>
+            </span>
+            <input id="global-search" type="search" oninput="handleGlobalSearch(this.value)" placeholder="Rechercher un dossier, client, audience..." class="w-full rounded border border-outline-subtle bg-surface-subtle ps-9 pe-3 py-1.5 text-body-sm text-on-surface placeholder:text-on-surface-variant focus:bg-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+            <div id="global-search-results" class="hidden absolute top-full start-0 end-0 mt-1 bg-surface border border-outline-subtle rounded-md shadow-md z-30 p-2"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" onclick="openModal(&#39;modal-new-case&#39;)" class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change">
+            <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg hidden sm:inline" data-i18n="btn_new_case">Nouveau dossier</span>
+          </button>
+
+          <!-- Language Switcher FR / AR -->
+          <div class="inline-flex rounded border border-outline-subtle bg-surface-subtle p-0.5" role="group" aria-label="Langue">
+            <button type="button" id="lang-fr" onclick="setLang(&#39;fr&#39;)" class="px-2 py-1 rounded-sm bg-surface text-on-surface font-label text-label-sm shadow-sm">FR</button>
+            <button type="button" id="lang-ar" onclick="setLang(&#39;ar&#39;)" class="px-2 py-1 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-sm">AR</button>
+          </div>
+
+          <!-- Notifications -->
+          <div class="relative">
+            <button type="button" onclick="toggleNotifications()" class="relative inline-flex items-center justify-center w-9 h-9 rounded border border-outline-subtle bg-surface text-on-surface-variant hover:text-on-surface hover:bg-surface-subtle" aria-label="Notifications">
+              <i data-lucide="bell" class="w-4 h-4"></i>
+              <span class="absolute top-1.5 end-1.5 w-2 h-2 rounded-full bg-primary"></span>
+            </button>
+            <div id="notif-panel" class="hidden absolute end-0 mt-2 w-80 bg-surface border border-outline-subtle rounded-md shadow-md z-30">
+              <div class="px-4 py-3 border-b border-outline-subtle flex items-center justify-between">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Notifications</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">3 non lues</span>
+              </div>
+              <div class="divide-y divide-outline-subtle max-h-72 overflow-y-auto">
+                <div class="p-3.5 hover:bg-surface-subtle">
+                  <p class="font-label text-label-lg text-on-surface">Audience demain à 09:00</p>
+                  <p class="font-body text-body-sm text-on-surface-variant">DOS-2026-041 · Tribunal de Blida</p>
+                </div>
+                <div class="p-3.5 hover:bg-surface-subtle">
+                  <p class="font-label text-label-lg text-on-surface">Nouvelle pièce ajoutée</p>
+                  <p class="font-body text-body-sm text-on-surface-variant">Conclusions_Appel.pdf par Me. Khelifi</p>
+                </div>
+                <div class="p-3.5 hover:bg-surface-subtle">
+                  <p class="font-label text-label-lg text-on-surface">Honoraires partiellement réglés</p>
+                  <p class="font-body text-body-sm text-on-surface-variant">SARL Mitidja · 150 000 DZD</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- User Menu -->
+          <button type="button" onclick="openSettingsModal()" class="hidden sm:inline-flex items-center gap-2 px-2.5 py-1.5 rounded border border-outline-subtle bg-surface hover:bg-surface-subtle">
+            <span class="w-6 h-6 rounded-full bg-primary-container text-primary flex items-center justify-center font-label text-label-sm">KB</span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-on-surface-variant"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Workspace -->
+      <main class="flex-1 p-4 sm:p-page-margin max-w-7xl w-full mx-auto flex flex-col gap-section">
+        <!-- Page Header -->
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-background" data-i18n="dash_title">Bonjour Maître,</h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant mt-1" data-i18n="dash_subtitle">Voici un aperçu de l&#39;activité de votre cabinet.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant bg-surface border border-outline-subtle px-3 py-1.5 rounded">Dimanche 20/12/2026</span>
+          </div>
+        </div>
+
+        <!-- 4 KPI Cards -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md" aria-label="Indicateurs clés">
+          <a href="../dossiers/Dossiers.html" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline-subtle rounded-md p-5 shadow-sm hover:border-primary transition-colors duration-state-change flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant">Dossiers actifs</span>
+              <i data-lucide="briefcase" class="w-4 h-4 text-primary"></i>
+            </div>
+            <div>
+              <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">38</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-1">+4 ouverts ce mois</p>
+            </div>
+          </a>
+
+          <a href="../clients/Clients.html" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline-subtle rounded-md p-5 shadow-sm hover:border-primary transition-colors duration-state-change flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant">Clients enregistrés</span>
+              <i data-lucide="users" class="w-4 h-4 text-on-surface-variant"></i>
+            </div>
+            <div>
+              <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">124</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-1">86 particuliers · 38 entreprises</p>
+            </div>
+          </a>
+
+          <a href="../audiences-agenda/AudiencesAgenda.html" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline-subtle rounded-md p-5 shadow-sm hover:border-primary transition-colors duration-state-change flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant">Audiences à venir</span>
+              <i data-lucide="gavel" class="w-4 h-4 text-primary"></i>
+            </div>
+            <div>
+              <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">7</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant mt-1">Dont 2 cette semaine</p>
+            </div>
+          </a>
+
+          <a href="../taches/Taches.html" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-outline-subtle rounded-md p-5 shadow-sm hover:border-primary transition-colors duration-state-change flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-variant">Tâches en attente</span>
+              <i data-lucide="check-square" class="w-4 h-4 text-warning"></i>
+            </div>
+            <div>
+              <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">12</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-error mt-1">3 prioritaires aujourd&#39;hui</p>
+            </div>
+          </a>
+        </section>
+
+        <!-- Prochaines audiences (Full Width Table) -->
+        <section class="bg-surface border border-outline-subtle rounded-md overflow-hidden shadow-sm">
+          <div class="px-5 py-4 border-b border-outline-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Prochaines audiences</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Audiences programmées devant les juridictions de Blida, Alger et Médéa</p>
+            </div>
+            <a href="../audiences-agenda/AudiencesAgenda.html" class="inline-flex items-center gap-1.5 font-label text-label-lg text-primary hover:underline">
+              <span>Voir l&#39;agenda complet</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-start border-collapse">
+              <thead class="bg-surface-subtle border-b border-outline-subtle">
+                <tr>
+                  <th scope="col" class="px-5 py-3 text-start font-label text-label-sm text-on-surface-variant uppercase">Date et heure</th>
+                  <th scope="col" class="px-5 py-3 text-start font-label text-label-sm text-on-surface-variant uppercase">Client</th>
+                  <th scope="col" class="px-5 py-3 text-start font-label text-label-sm text-on-surface-variant uppercase">Référence du dossier</th>
+                  <th scope="col" class="px-5 py-3 text-start font-label text-label-sm text-on-surface-variant uppercase">Juridiction</th>
+                  <th scope="col" class="px-5 py-3 text-start font-label text-label-sm text-on-surface-variant uppercase">Type d&#39;affaire</th>
+                  <th scope="col" class="px-5 py-3 text-start font-label text-label-sm text-on-surface-variant uppercase">Statut</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline-subtle">
+                <tr class="hover:bg-surface-subtle">
+                  <td class="px-5 py-3.5 font-mono text-mono-sm text-on-surface tabular-nums whitespace-nowrap">21/12/2026 · 09:00</td>
+                  <td class="px-5 py-3.5 font-body text-body-md text-on-surface">SARL Mitidja Distribution</td>
+                  <td class="px-5 py-3.5 font-mono text-mono-sm tabular-nums"><a href="../dossiers/Dossiers.html" class="text-primary hover:underline">DOS-2026-041</a></td>
+                  <td class="px-5 py-3.5 font-body text-body-sm text-on-surface-variant">Tribunal de Blida</td>
+                  <td class="px-5 py-3.5 font-body text-body-sm text-on-surface">Droit commercial</td>
+                  <td class="px-5 py-3.5"><span class="inline-flex px-2.5 py-0.5 rounded-sm bg-info-container text-on-info-container font-label text-label-sm">Confirmée</span></td>
+                </tr>
+                <tr class="hover:bg-surface-subtle">
+                  <td class="px-5 py-3.5 font-mono text-mono-sm text-on-surface tabular-nums whitespace-nowrap">22/12/2026 · 10:30</td>
+                  <td class="px-5 py-3.5 font-body text-body-md text-on-surface">Kamel Benali</td>
+                  <td class="px-5 py-3.5 font-mono text-mono-sm tabular-nums"><a href="../dossiers/Dossiers.html" class="text-primary hover:underline">DOS-2026-038</a></td>
+                  <td class="px-5 py-3.5 font-body text-body-sm text-on-surface-variant">Cour d&#39;Alger</td>
+                  <td class="px-5 py-3.5 font-body text-body-sm text-on-surface">Droit immobilier</td>
+                  <td class="px-5 py-3.5"><span class="inline-flex px-2.5 py-0.5 rounded-sm bg-warning-container text-on-warning-container font-label text-label-sm">Préparation</span></td>
+                </tr>
+                <tr class="hover:bg-surface-subtle">
+                  <td class="px-5 py-3.5 font-mono text-mono-sm text-on-surface tabular-nums whitespace-nowrap">24/12/2026 · 09:30</td>
+                  <td class="px-5 py-3.5 font-body text-body-md text-on-surface">Nadia Zerrouki</td>
+                  <td class="px-5 py-3.5 font-mono text-mono-sm tabular-nums"><a href="../dossiers/Dossiers.html" class="text-primary hover:underline">DOS-2026-044</a></td>
+                  <td class="px-5 py-3.5 font-body text-body-sm text-on-surface-variant">Tribunal de Boufarik</td>
+                  <td class="px-5 py-3.5 font-body text-body-sm text-on-surface">Droit de la famille</td>
+                  <td class="px-5 py-3.5"><span class="inline-flex px-2.5 py-0.5 rounded-sm bg-info-container text-on-info-container font-label text-label-sm">Confirmée</span></td>
+                </tr>
+                <tr class="hover:bg-surface-subtle">
+                  <td class="px-5 py-3.5 font-mono text-mono-sm text-on-surface tabular-nums whitespace-nowrap">28/12/2026 · 14:00</td>
+                  <td class="px-5 py-3.5 font-body text-body-md text-on-surface">EURL Atlas Bâtiment</td>
+                  <td class="px-5 py-3.5 font-mono text-mono-sm tabular-nums"><a href="../dossiers/Dossiers.html" class="text-primary hover:underline">DOS-2026-029</a></td>
+                  <td class="px-5 py-3.5 font-body text-body-sm text-on-surface-variant">Tribunal de Médéa</td>
+                  <td class="px-5 py-3.5 font-body text-body-sm text-on-surface">Droit du travail</td>
+                  <td class="px-5 py-3.5"><span class="inline-flex px-2.5 py-0.5 rounded-sm bg-surface-muted text-on-surface-muted font-label text-label-sm">Reportée</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Two-Column Lower Grid: Tasks & Activity + Financial Overview -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+          <!-- Tâches à effectuer (5 cols) -->
+          <section class="lg:col-span-5 bg-surface border border-outline-subtle rounded-md p-5 shadow-sm flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Tâches à effectuer</h2>
+              <a href="../taches/Taches.html" class="font-label text-label-sm text-primary hover:underline">Tout voir</a>
+            </div>
+            <div class="divide-y divide-outline-subtle">
+              <label class="py-3 flex items-start gap-3 cursor-pointer">
+                <input type="checkbox" class="mt-0.5 rounded border-outline text-primary focus:ring-primary" onchange="toggleTaskStrike(this)">
+                <div class="flex-1 min-w-0">
+                  <p class="font-body text-body-md text-on-surface">Déposer les conclusions en réponse</p>
+                  <p class="font-body text-body-sm text-on-surface-variant">DOS-2026-041 · Échéance aujourd&#39;hui</p>
+                </div>
+                <span class="inline-flex px-2 py-0.5 rounded-sm bg-error-container text-on-error-container font-label text-label-sm shrink-0">Urgent</span>
+              </label>
+              <label class="py-3 flex items-start gap-3 cursor-pointer">
+                <input type="checkbox" class="mt-0.5 rounded border-outline text-primary focus:ring-primary" onchange="toggleTaskStrike(this)">
+                <div class="flex-1 min-w-0">
+                  <p class="font-body text-body-md text-on-surface">Vérifier l&#39;expertise foncière</p>
+                  <p class="font-body text-body-sm text-on-surface-variant">DOS-2026-038 · Échéance 21/12/2026</p>
+                </div>
+                <span class="inline-flex px-2 py-0.5 rounded-sm bg-warning-container text-on-warning-container font-label text-label-sm shrink-0">Haute</span>
+              </label>
+              <label class="py-3 flex items-start gap-3 cursor-pointer">
+                <input type="checkbox" class="mt-0.5 rounded border-outline text-primary focus:ring-primary" onchange="toggleTaskStrike(this)">
+                <div class="flex-1 min-w-0">
+                  <p class="font-body text-body-md text-on-surface">Relancer le greffe pour l&#39;expédition</p>
+                  <p class="font-body text-body-sm text-on-surface-variant">DOS-2026-033 · Échéance 23/12/2026</p>
+                </div>
+                <span class="inline-flex px-2 py-0.5 rounded-sm bg-surface-muted text-on-surface-muted font-label text-label-sm shrink-0">Normale</span>
+              </label>
+            </div>
+          </section>
+
+          <!-- Dernières activités (4 cols) -->
+          <section class="lg:col-span-4 bg-surface border border-outline-subtle rounded-md p-5 shadow-sm flex flex-col gap-4">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Dernières activités</h2>
+            <ol class="relative border-s border-outline-subtle ms-2 flex flex-col gap-4 ps-4">
+              <li class="relative">
+                <span class="absolute -start-[21px] top-1.5 w-2.5 h-2.5 rounded-full bg-primary ring-4 ring-surface"></span>
+                <p class="font-body text-body-sm text-on-surface"><span class="font-medium">Document ajouté</span> au dossier DOS-2026-041</p>
+                <p class="font-label text-label-sm text-on-surface-variant mt-0.5">Il y a 35 min · Me. Salima Khelifi</p>
+              </li>
+              <li class="relative">
+                <span class="absolute -start-[21px] top-1.5 w-2.5 h-2.5 rounded-full bg-outline ring-4 ring-surface"></span>
+                <p class="font-body text-body-sm text-on-surface"><span class="font-medium">Audience programmée</span> au Tribunal de Boufarik</p>
+                <p class="font-label text-label-sm text-on-surface-variant mt-0.5">Aujourd&#39;hui, 10:15 · Me. Karim Boudiaf</p>
+              </li>
+              <li class="relative">
+                <span class="absolute -start-[21px] top-1.5 w-2.5 h-2.5 rounded-full bg-outline ring-4 ring-surface"></span>
+                <p class="font-body text-body-sm text-on-surface"><span class="font-medium">Nouveau client ajouté</span> : Nadia Zerrouki</p>
+                <p class="font-label text-label-sm text-on-surface-variant mt-0.5">Hier, 16:40 · Secrétariat</p>
+              </li>
+              <li class="relative">
+                <span class="absolute -start-[21px] top-1.5 w-2.5 h-2.5 rounded-full bg-outline ring-4 ring-surface"></span>
+                <p class="font-body text-body-sm text-on-surface"><span class="font-medium">Statut modifié</span> : DOS-2026-029 → En attente</p>
+                <p class="font-label text-label-sm text-on-surface-variant mt-0.5">18/12/2026 · Me. Amine Ziani</p>
+              </li>
+            </ol>
+          </section>
+
+          <!-- Aperçu financier (3 cols) -->
+          <section class="lg:col-span-3 bg-surface border border-outline-subtle rounded-md p-5 shadow-sm flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Activité financière</h2>
+              <a href="../honoraires-paiements/HonorairesPaiements.html" class="font-label text-label-sm text-primary hover:underline">Détails</a>
+            </div>
+            <div class="flex flex-col gap-3">
+              <div class="p-3 rounded bg-surface-subtle border border-outline-subtle">
+                <p class="font-label text-label-sm text-on-surface-variant">Honoraires facturés</p>
+                <p class="font-mono text-title-md text-on-surface tabular-nums mt-0.5">2 150 000 DZD</p>
+              </div>
+              <div class="p-3 rounded bg-surface-subtle border border-outline-subtle">
+                <p class="font-label text-label-sm text-on-surface-variant">Montants encaissés</p>
+                <p class="font-mono text-title-md text-success tabular-nums mt-0.5">1 480 000 DZD</p>
+              </div>
+              <div class="p-3 rounded bg-surface-subtle border border-outline-subtle">
+                <p class="font-label text-label-sm text-on-surface-variant">Montants restants</p>
+                <p class="font-mono text-title-md text-warning tabular-nums mt-0.5">670 000 DZD</p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal: Nouveau dossier -->
+  <div id="modal-new-case" class="hidden fixed inset-0 z-50 bg-on-background/40 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modal-new-case-title">
+    <div class="bg-surface border border-outline-subtle rounded-md shadow-lg max-w-lg w-full overflow-hidden">
+      <div class="px-5 py-4 border-b border-outline-subtle flex items-center justify-between">
+        <h2 id="modal-new-case-title" class="font-headline text-headline-md text-on-surface">Nouveau dossier</h2>
+        <button type="button" onclick="closeModal(&#39;modal-new-case&#39;)" class="p-1.5 rounded text-on-surface-variant hover:bg-surface-subtle" aria-label="Fermer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form onsubmit="submitNewCase(event)" class="p-5 flex flex-col gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-lg text-on-surface">Référence interne</span>
+            <input type="text" required value="DOS-2026-046" class="rounded border border-outline-subtle px-3 py-2 font-mono text-mono-sm focus:border-primary focus:ring-primary">
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-lg text-on-surface">Domaine juridique</span>
+            <select class="rounded border border-outline-subtle px-3 py-2 text-body-md focus:border-primary focus:ring-primary">
+              <option>Droit commercial</option>
+              <option>Droit civil</option>
+              <option>Droit pénal</option>
+              <option>Droit de la famille</option>
+              <option>Droit immobilier</option>
+              <option>Droit du travail</option>
+            </select>
+          </label>
+        </div>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-lg text-on-surface">Objet du dossier</span>
+          <input type="text" required placeholder="Ex. Recouvrement de créance commerciale" class="rounded border border-outline-subtle px-3 py-2 text-body-md focus:border-primary focus:ring-primary">
+        </label>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-lg text-on-surface">Client</span>
+            <select class="rounded border border-outline-subtle px-3 py-2 text-body-md focus:border-primary focus:ring-primary">
+              <option>SARL Mitidja Distribution</option>
+              <option>Kamel Benali</option>
+              <option>Nadia Zerrouki</option>
+              <option>EURL Atlas Bâtiment</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-lg text-on-surface">Juridiction</span>
+            <input type="text" required placeholder="Ex. Tribunal de Blida" class="rounded border border-outline-subtle px-3 py-2 text-body-md focus:border-primary focus:ring-primary">
+          </label>
+        </div>
+        <div class="pt-3 border-t border-outline-subtle flex items-center justify-end gap-2">
+          <button type="button" onclick="closeModal(&#39;modal-new-case&#39;)" class="px-4 py-2 rounded border border-outline-subtle text-label-lg text-on-surface hover:bg-surface-subtle">Annuler</button>
+          <button type="submit" class="px-4 py-2 rounded bg-primary text-on-primary hover:bg-primary-hover font-label text-label-lg">Créer le dossier</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Paramètres & Confidentialité -->
+  <div id="modal-settings" class="hidden fixed inset-0 z-50 bg-on-background/40 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="bg-surface border border-outline-subtle rounded-md shadow-lg max-w-md w-full p-5 flex flex-col gap-4">
+      <div class="flex items-center justify-between border-b border-outline-subtle pb-3">
+        <h2 class="font-headline text-headline-md text-on-surface">Paramètres du cabinet</h2>
+        <button type="button" onclick="closeModal(&#39;modal-settings&#39;)" class="p-1.5 rounded text-on-surface-variant hover:bg-surface-subtle"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="flex flex-col gap-3 text-body-sm">
+        <div class="p-3 rounded bg-surface-subtle border border-outline-subtle">
+          <p class="font-label text-label-lg text-on-surface">Cabinet Maître Karim Boudiaf</p>
+          <p class="text-on-surface-variant">Barreau de Blida · Démonstration Legal Office (BITA Agency)</p>
+        </div>
+        <div class="p-3 rounded bg-surface-subtle border border-outline-subtle">
+          <p class="font-label text-label-lg text-on-surface">Contrôle d&#39;accès &amp; confidentialité</p>
+          <p class="text-on-surface-variant mt-0.5">Rôle actif : Associé gérant. Les notes internes sont restreintes aux avocats du cabinet. Prototype de démonstration non connecté aux portails judiciaires.</p>
+        </div>
+      </div>
+      <div class="flex justify-end">
+        <button type="button" onclick="closeModal(&#39;modal-settings&#39;)" class="px-4 py-2 rounded bg-primary text-on-primary font-label text-label-lg">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Feedback -->
+  <div id="toast" class="hidden fixed bottom-5 end-5 z-50 bg-on-background text-surface px-4 py-2.5 rounded shadow-md font-label text-label-lg"></div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => { lucide.createIcons(); });
+    function toggleSidebar() {
+      const sb = document.getElementById('app-sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      sb.classList.toggle('-translate-x-full');
+      sb.classList.toggle('rtl:translate-x-full');
+      bd.classList.toggle('hidden');
+    }
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    function openSettingsModal() { openModal('modal-settings'); }
+    function toggleNotifications() { document.getElementById('notif-panel').classList.toggle('hidden'); }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 3000);
+    }
+    function submitNewCase(e) {
+      e.preventDefault();
+      closeModal('modal-new-case');
+      showToast('Dossier DOS-2026-046 créé avec succès.');
+    }
+    function toggleTaskStrike(cb) {
+      const p = cb.parentElement.querySelector('p');
+      p.classList.toggle('line-through', cb.checked);
+      p.classList.toggle('text-on-surface-variant', cb.checked);
+    }
+    function handleGlobalSearch(q) {
+      const box = document.getElementById('global-search-results');
+      if (!q.trim()) { box.classList.add('hidden'); return; }
+      const items = [
+        { label: 'DOS-2026-041 · SARL Mitidja Distribution', href: '../dossiers/Dossiers.html' },
+        { label: 'DOS-2026-038 · Kamel Benali (Cour d\'Alger)', href: '../dossiers/Dossiers.html' },
+        { label: 'Nadia Zerrouki · Client Particulier', href: '../clients/Clients.html' }
+      ].filter(i => i.label.toLowerCase().includes(q.toLowerCase()));
+      box.innerHTML = items.length
+        ? items.map(i => `<a href="${i.href}" class="block px-3 py-2 rounded hover:bg-surface-subtle text-body-sm text-on-surface">${i.label}</a>`).join('')
+        : '<p class="px-3 py-2 text-body-sm text-on-surface-variant">Aucun résultat trouvé</p>';
+      box.classList.remove('hidden');
+    }
+    const i18n = {
+      fr: { nav_dashboard: 'Tableau de bord', nav_clients: 'Clients', nav_cases: 'Dossiers', nav_hearings: 'Audiences', nav_agenda: 'Agenda', nav_tasks: 'Tâches', nav_documents: 'Documents', nav_billing: 'Honoraires & Paiements', nav_reports: 'Rapports', nav_settings: 'Paramètres', btn_new_case: 'Nouveau dossier', dash_title: 'Bonjour Maître,', dash_subtitle: "Voici un aperçu de l'activité de votre cabinet." },
+      ar: { nav_dashboard: 'لوحة القيادة', nav_clients: 'الموكلون', nav_cases: 'الملفات القضائية', nav_hearings: 'الجلسات', nav_agenda: 'الأجندة', nav_tasks: 'المهام', nav_documents: 'الوثائق', nav_billing: 'الأتعاب والمدفوعات', nav_reports: 'التقارير', nav_settings: 'الإعدادات', btn_new_case: 'ملف جديد', dash_title: 'مرحباً أستاذ،', dash_subtitle: 'إليك نظرة عامة على نشاط مكتبك.' }
+    };
+    function setLang(lang) {
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      document.documentElement.lang = lang;
+      document.getElementById('lang-fr').className = lang === 'fr' ? 'px-2 py-1 rounded-sm bg-surface text-on-surface font-label text-label-sm shadow-sm' : 'px-2 py-1 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-sm';
+      document.getElementById('lang-ar').className = lang === 'ar' ? 'px-2 py-1 rounded-sm bg-surface text-on-surface font-label text-label-sm shadow-sm' : 'px-2 py-1 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-sm';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (i18n[lang][k]) el.textContent = i18n[lang][k];
+      });
+    }
+  </script>
+
+
+</body></html>

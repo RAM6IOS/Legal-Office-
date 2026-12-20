@@ -1,0 +1,176 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #441AFF;
+  --color-on-primary: #FFFFFF;
+  --color-primary-hover: #3600E1;
+  --color-primary-container: #F3EEFF;
+  --color-on-primary-container: #130067;
+
+  --color-background: #F5F1E9;
+  --color-on-background: #111318;
+  --color-surface: #FFFFFF;
+  --color-on-surface: #111318;
+  --color-surface-subtle: #FAF8F4;
+  --color-on-surface-subtle: #484741;
+  --color-surface-muted: #E6E2DA;
+  --color-on-surface-muted: #31302B;
+  --color-on-surface-variant: #605E58;
+  --color-outline: #C9C6BF;
+  --color-outline-subtle: #E6E2DA;
+
+  --color-success: #166534;
+  --color-on-success: #FFFFFF;
+  --color-success-container: #DCFCE7;
+  --color-on-success-container: #14532D;
+
+  --color-warning: #9A3412;
+  --color-on-warning: #FFFFFF;
+  --color-warning-container: #FFEDD5;
+  --color-on-warning-container: #7C2D12;
+
+  --color-error: #93000A;
+  --color-on-error: #FFFFFF;
+  --color-error-container: #FFDAD6;
+  --color-on-error-container: #410002;
+
+  --color-info: #1E40AF;
+  --color-on-info: #FFFFFF;
+  --color-info-container: #DBEAFE;
+  --color-on-info-container: #1E3A8A;
+
+  --font-headline: "Geist", "IBM Plex Sans Arabic", sans-serif;
+  --font-title: "Geist", "IBM Plex Sans Arabic", sans-serif;
+  --font-body: "Geist", "IBM Plex Sans Arabic", sans-serif;
+  --font-label: "Geist", "IBM Plex Sans Arabic", sans-serif;
+  --font-mono: "Geist Mono", "IBM Plex Sans Arabic", monospace;
+
+  --radius-sm: 4px;
+  --radius-DEFAULT: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-full: 9999px;
+
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section: 28px;
+  --spacing-page-margin: 28px;
+
+  --text-headline-lg: 24px;
+  --text-headline-lg--line-height: 32px;
+  --text-headline-lg--letter-spacing: -0.4px;
+
+  --text-headline-md: 18px;
+  --text-headline-md--line-height: 26px;
+  --text-headline-md--letter-spacing: -0.25px;
+
+  --text-title-md: 15px;
+  --text-title-md--line-height: 22px;
+  --text-title-md--letter-spacing: -0.1px;
+
+  --text-title-sm: 14px;
+  --text-title-sm--line-height: 20px;
+
+  --text-body-md: 14px;
+  --text-body-md--line-height: 21px;
+
+  --text-body-sm: 13px;
+  --text-body-sm--line-height: 19px;
+
+  --text-label-lg: 13px;
+  --text-label-lg--line-height: 18px;
+
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--letter-spacing: 0.3px;
+
+  --text-mono-sm: 12px;
+  --text-mono-sm--line-height: 18px;
+
+  --ease-state-change: ease-out;
+  --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+  --ease-surface-exit: cubic-bezier(0.3, 0, 1, 1);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-body);
+    background-color: var(--color-background);
+    color: var(--color-on-background);
+  }
+
+  html[dir="rtl"] {
+    font-family: "IBM Plex Sans Arabic", "Geist", sans-serif;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-toast-in {
+  animation: toastIn 160ms cubic-bezier(0.2, 0, 0, 1) forwards;
+}
+
+@keyframes drawerIn {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+html[dir="rtl"] .animate-drawer-in {
+  animation-name: drawerInRtl;
+}
+
+@keyframes drawerInRtl {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-drawer-in {
+  animation: drawerIn 180ms cubic-bezier(0.2, 0, 0, 1) forwards;
+}
+
+@keyframes modalIn {
+  from {
+    opacity: 0;
+    transform: scale(0.98) translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-modal-in {
+  animation: modalIn 150ms cubic-bezier(0.2, 0, 0, 1) forwards;
+}

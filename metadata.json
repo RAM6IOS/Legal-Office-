@@ -1,0 +1,6 @@
+{
+  "name": "Legal Office",
+  "description": "Application de gestion de cabinet d'avocat : tableau de bord, clients, dossiers, audiences, agenda, tâches, documents, honoraires et rapports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

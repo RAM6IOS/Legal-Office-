@@ -1,0 +1,536 @@
+<!DOCTYPE html><html lang="fr" dir="ltr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestion des dossiers — Legal Office</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="262c2c7c528337ba===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#441AFF',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#3600E1',
+        'primary-container': '#F3EEFF',
+        'on-primary-container': '#130067',
+        'background': '#F5F1E9',
+        'on-background': '#111318',
+        'surface': '#FFFFFF',
+        'on-surface': '#111318',
+        'surface-subtle': '#FAF8F4',
+        'on-surface-subtle': '#484741',
+        'surface-muted': '#E6E2DA',
+        'on-surface-muted': '#31302B',
+        'on-surface-variant': '#605E58',
+        'outline': '#C9C6BF',
+        'outline-subtle': '#E6E2DA',
+        'success': '#166534',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#9A3412',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFEDD5',
+        'on-warning-container': '#7C2D12',
+        'error': '#93000A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+        'info': '#1E40AF',
+        'on-info': '#FFFFFF',
+        'info-container': '#DBEAFE',
+        'on-info-container': '#1E3A8A',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '10px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '28px',
+        'page-margin': '28px',
+      },
+      fontFamily: {
+        'headline': ['"Geist"', 'sans-serif'],
+        'title': ['"Geist"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-on-background/40 z-30 lg:hidden hidden" onclick="toggleSidebar()"></div>
+
+    <!-- Persistent Left Sidebar -->
+    <aside id="app-sidebar" class="fixed inset-y-0 start-0 z-40 w-64 min-h-screen bg-surface border-e border-outline-subtle flex flex-col justify-between -translate-x-full rtl:translate-x-full lg:translate-x-0 lg:rtl:translate-x-0 lg:static transition-transform duration-surface-enter">
+      <div class="flex flex-col">
+        <div class="h-16 px-5 flex items-center justify-between border-b border-outline-subtle">
+          <a href="../tableau-de-bord/TableauDeBord.html" class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center"><i data-lucide="scale" class="w-4 h-4"></i></div>
+            <div class="flex flex-col">
+              <span class="font-title text-title-md text-on-surface leading-tight">Legal Office</span>
+              <span class="font-label text-label-sm text-on-surface-variant">by BITA Agency</span>
+            </div>
+          </a>
+          <button type="button" onclick="toggleSidebar()" class="lg:hidden p-1.5 rounded text-on-surface-variant hover:bg-surface-subtle"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+
+        <nav class="p-3 flex flex-col gap-1" aria-label="Navigation principale">
+          <a href="../tableau-de-bord/TableauDeBord.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-subtle"><i data-lucide="layout-dashboard" class="w-4 h-4"></i><span class="font-label text-label-lg">Tableau de bord</span></a>
+          <a href="../clients/Clients.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-subtle"><i data-lucide="users" class="w-4 h-4"></i><span class="font-label text-label-lg">Clients</span></a>
+          <a href="../dossiers/Dossiers.html" class="flex items-center gap-3 px-3 py-2 rounded bg-primary-container text-primary font-medium"><i data-lucide="briefcase" class="w-4 h-4"></i><span class="font-label text-label-lg">Dossiers</span></a>
+          <a href="../audiences-agenda/AudiencesAgenda.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-subtle"><i data-lucide="gavel" class="w-4 h-4"></i><span class="font-label text-label-lg">Audiences</span></a>
+          <a href="../audiences-agenda/AudiencesAgenda.html?view=agenda" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-subtle"><i data-lucide="calendar" class="w-4 h-4"></i><span class="font-label text-label-lg">Agenda</span></a>
+          <a href="../taches/Taches.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-subtle"><i data-lucide="check-square" class="w-4 h-4"></i><span class="font-label text-label-lg">Tâches</span></a>
+          <a href="../documents/Documents.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-subtle"><i data-lucide="folder-open" class="w-4 h-4"></i><span class="font-label text-label-lg">Documents</span></a>
+          <a href="../honoraires-paiements/HonorairesPaiements.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-subtle"><i data-lucide="wallet" class="w-4 h-4"></i><span class="font-label text-label-lg">Honoraires &amp; Paiements</span></a>
+          <a href="../rapports/Rapports.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-subtle"><i data-lucide="bar-chart-2" class="w-4 h-4"></i><span class="font-label text-label-lg">Rapports</span></a>
+          <button type="button" onclick="openModal(&#39;modal-settings&#39;)" class="w-full flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-subtle text-start"><i data-lucide="settings" class="w-4 h-4"></i><span class="font-label text-label-lg">Paramètres</span></button>
+        </nav>
+      </div>
+
+      <div class="p-3 border-t border-outline-subtle">
+        <div class="flex items-center gap-3 px-2 py-2 rounded bg-surface-subtle">
+          <div class="w-8 h-8 rounded-full bg-primary-container text-primary flex items-center justify-center shrink-0 font-label text-label-sm">KB</div>
+          <div class="min-w-0 flex-1">
+            <p class="font-label text-label-lg text-on-surface truncate">Me. Karim Boudiaf</p>
+            <p class="font-label text-label-sm text-on-surface-variant truncate">Associé gérant · Blida</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="h-16 bg-surface border-b border-outline-subtle px-4 lg:px-page-margin flex items-center justify-between gap-4 sticky top-0 z-20">
+        <div class="flex items-center gap-3 flex-1 max-w-md">
+          <button type="button" onclick="toggleSidebar()" class="lg:hidden p-2 rounded border border-outline-subtle text-on-surface"><i data-lucide="menu" class="w-4 h-4"></i></button>
+          <div class="relative flex-1">
+            <span class="absolute inset-y-0 start-3 flex items-center text-on-surface-variant pointer-events-none"><i data-lucide="search" class="w-4 h-4"></i></span>
+            <input type="search" oninput="filterCases()" id="case-search" placeholder="Rechercher par référence, objet, client..." class="w-full rounded border border-outline-subtle bg-surface-subtle ps-9 pe-3 py-1.5 text-body-sm focus:bg-surface focus:border-primary focus:ring-primary">
+          </div>
+        </div>
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button type="button" onclick="openModal(&#39;modal-new-case&#39;)" class="inline-flex items-center gap-2 px-3.5 py-2 rounded bg-primary text-on-primary hover:bg-primary-hover font-label text-label-lg">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Nouveau dossier</span>
+          </button>
+          <div class="inline-flex rounded border border-outline-subtle bg-surface-subtle p-0.5">
+            <button type="button" id="lang-fr" onclick="setLang(&#39;fr&#39;)" class="px-2 py-1 rounded-sm bg-surface text-on-surface font-label text-label-sm shadow-sm">FR</button>
+            <button type="button" id="lang-ar" onclick="setLang(&#39;ar&#39;)" class="px-2 py-1 rounded-sm text-on-surface-variant font-label text-label-sm">AR</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- List View -->
+      <main id="view-list" class="flex-1 p-4 sm:p-page-margin max-w-7xl w-full mx-auto flex flex-col gap-gutter-lg">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 class="font-headline text-headline-lg text-on-background">Gestion des dossiers</h1>
+            <p class="font-body text-body-md text-on-surface-variant mt-1">Suivi centralisé des affaires, juridictions et prochaines échéances.</p>
+          </div>
+          <button type="button" onclick="openModal(&#39;modal-new-case&#39;)" class="inline-flex items-center gap-2 px-4 py-2 rounded bg-primary text-on-primary hover:bg-primary-hover font-label text-label-lg">
+            <i data-lucide="folder-plus" class="w-4 h-4"></i>
+            <span>Nouveau dossier</span>
+          </button>
+        </div>
+
+        <!-- Filters -->
+        <div class="bg-surface border border-outline-subtle rounded-md p-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="setStatusFilter(&#39;Tous&#39;, this)" class="st-btn px-3 py-1.5 rounded bg-primary-container text-primary font-label text-label-lg">Tous</button>
+            <button type="button" onclick="setStatusFilter(&#39;Nouveau&#39;, this)" class="st-btn px-3 py-1.5 rounded border border-outline-subtle text-on-surface-variant hover:bg-surface-subtle font-label text-label-lg">Nouveau</button>
+            <button type="button" onclick="setStatusFilter(&#39;En cours&#39;, this)" class="st-btn px-3 py-1.5 rounded border border-outline-subtle text-on-surface-variant hover:bg-surface-subtle font-label text-label-lg">En cours</button>
+            <button type="button" onclick="setStatusFilter(&#39;En attente&#39;, this)" class="st-btn px-3 py-1.5 rounded border border-outline-subtle text-on-surface-variant hover:bg-surface-subtle font-label text-label-lg">En attente</button>
+            <button type="button" onclick="setStatusFilter(&#39;Clôturé&#39;, this)" class="st-btn px-3 py-1.5 rounded border border-outline-subtle text-on-surface-variant hover:bg-surface-subtle font-label text-label-lg">Clôturé</button>
+          </div>
+          <select id="domain-filter" onchange="filterCases()" class="rounded border border-outline-subtle bg-surface-subtle px-3 py-1.5 text-body-sm focus:border-primary focus:ring-primary">
+            <option value="Tous">Tous les domaines juridiques</option>
+            <option value="Droit commercial">Droit commercial</option>
+            <option value="Droit civil">Droit civil</option>
+            <option value="Droit pénal">Droit pénal</option>
+            <option value="Droit de la famille">Droit de la famille</option>
+            <option value="Droit immobilier">Droit immobilier</option>
+            <option value="Droit du travail">Droit du travail</option>
+          </select>
+        </div>
+
+        <!-- Cases Table -->
+        <section class="bg-surface border border-outline-subtle rounded-md overflow-hidden shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-start border-collapse">
+              <thead class="bg-surface-subtle border-b border-outline-subtle">
+                <tr>
+                  <th scope="col" class="px-4 py-3 text-start font-label text-label-sm text-on-surface-variant uppercase">Référence interne</th>
+                  <th scope="col" class="px-4 py-3 text-start font-label text-label-sm text-on-surface-variant uppercase">Objet du dossier</th>
+                  <th scope="col" class="px-4 py-3 text-start font-label text-label-sm text-on-surface-variant uppercase">Client</th>
+                  <th scope="col" class="px-4 py-3 text-start font-label text-label-sm text-on-surface-variant uppercase">Domaine</th>
+                  <th scope="col" class="px-4 py-3 text-start font-label text-label-sm text-on-surface-variant uppercase">Juridiction</th>
+                  <th scope="col" class="px-4 py-3 text-start font-label text-label-sm text-on-surface-variant uppercase">Ouverture</th>
+                  <th scope="col" class="px-4 py-3 text-start font-label text-label-sm text-on-surface-variant uppercase">Prochaine audience</th>
+                  <th scope="col" class="px-4 py-3 text-start font-label text-label-sm text-on-surface-variant uppercase">Statut</th>
+                </tr>
+              </thead>
+              <tbody id="cases-tbody" class="divide-y divide-outline-subtle"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      <!-- Detailed Case View (opens on row click) -->
+      <main id="view-detail" class="hidden flex-1 p-4 sm:p-page-margin max-w-7xl w-full mx-auto flex flex-col gap-gutter-lg">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <button type="button" onclick="showListView()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-outline-subtle bg-surface hover:bg-surface-subtle font-label text-label-lg">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              <span>Retour aux dossiers</span>
+            </button>
+            <div>
+              <div class="flex items-center gap-2">
+                <span id="det-ref" class="font-mono text-mono-sm text-primary">DOS-2026-041</span>
+                <span id="det-status" class="inline-flex px-2 py-0.5 rounded-sm bg-info-container text-on-info-container font-label text-label-sm">En cours</span>
+              </div>
+              <h1 id="det-title" class="font-headline text-headline-lg text-on-background mt-0.5">Recouvrement de créance commerciale</h1>
+            </div>
+          </div>
+          <button type="button" onclick="openModal(&#39;modal-add-activity&#39;)" class="inline-flex items-center gap-2 px-4 py-2 rounded bg-primary text-on-primary hover:bg-primary-hover font-label text-label-lg">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Ajouter une activité</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+          <!-- Left 8 cols -->
+          <div class="lg:col-span-8 flex flex-col gap-gutter-lg">
+            <!-- Informations générales & judiciaires -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <section class="bg-surface border border-outline-subtle rounded-md p-5">
+                <h2 class="font-title text-title-md text-on-surface mb-3">Informations générales</h2>
+                <dl class="grid grid-cols-2 gap-y-2 text-body-sm">
+                  <dt class="text-on-surface-variant">Domaine</dt><dd id="det-domain" class="text-on-surface font-medium">Droit commercial</dd>
+                  <dt class="text-on-surface-variant">Ouverture</dt><dd id="det-open" class="font-mono text-mono-sm">12/09/2026</dd>
+                  <dt class="text-on-surface-variant">Avocat responsable</dt><dd class="text-on-surface">Me. Karim Boudiaf</dd>
+                </dl>
+              </section>
+              <section class="bg-surface border border-outline-subtle rounded-md p-5">
+                <h2 class="font-title text-title-md text-on-surface mb-3">Informations judiciaires</h2>
+                <dl class="grid grid-cols-2 gap-y-2 text-body-sm">
+                  <dt class="text-on-surface-variant">Juridiction</dt><dd id="det-court" class="text-on-surface font-medium">Tribunal de Blida</dd>
+                  <dt class="text-on-surface-variant">Chambre / Section</dt><dd class="text-on-surface">Section commerciale</dd>
+                  <dt class="text-on-surface-variant">N° de rôle</dt><dd class="font-mono text-mono-sm">2026/1148</dd>
+                </dl>
+              </section>
+            </div>
+
+            <!-- Chronologie du dossier -->
+            <section class="bg-surface border border-outline-subtle rounded-md p-5">
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="font-title text-title-md text-on-surface">Chronologie du dossier</h2>
+                <button type="button" onclick="openModal(&#39;modal-add-activity&#39;)" class="font-label text-label-sm text-primary hover:underline">+ Ajouter une activité</button>
+              </div>
+              <ol id="det-timeline" class="border-s border-outline-subtle ms-2 ps-5 flex flex-col gap-4"></ol>
+            </section>
+
+            <!-- Audiences & Documents -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <section class="bg-surface border border-outline-subtle rounded-md p-5">
+                <h2 class="font-title text-title-md text-on-surface mb-3">Audiences et rendez-vous</h2>
+                <ul class="flex flex-col gap-2 text-body-sm">
+                  <li class="p-2.5 rounded bg-surface-subtle border border-outline-subtle"><span class="font-mono text-mono-sm text-primary">21/12/2026 · 09:00</span> — Plaidoirie au fond</li>
+                  <li class="p-2.5 rounded bg-surface-subtle border border-outline-subtle"><span class="font-mono text-mono-sm text-on-surface-variant">04/11/2026</span> — Mise en état (renvoi)</li>
+                </ul>
+              </section>
+              <section class="bg-surface border border-outline-subtle rounded-md p-5">
+                <h2 class="font-title text-title-md text-on-surface mb-3">Documents associés</h2>
+                <ul class="flex flex-col gap-2 text-body-sm">
+                  <li class="flex items-center justify-between p-2 rounded bg-surface-subtle"><span class="text-on-surface">Assignation_Tribunal_Blida.pdf</span><span class="font-label text-label-sm text-primary">PDF</span></li>
+                  <li class="flex items-center justify-between p-2 rounded bg-surface-subtle"><span class="text-on-surface">Factures_Impayees_2026.pdf</span><span class="font-label text-label-sm text-primary">PDF</span></li>
+                </ul>
+              </section>
+            </div>
+          </div>
+
+          <!-- Right 4 cols -->
+          <div class="lg:col-span-4 flex flex-col gap-gutter-lg">
+            <!-- Client associé -->
+            <section class="bg-surface border border-outline-subtle rounded-md p-5">
+              <h2 class="font-title text-title-md text-on-surface mb-2">Client associé</h2>
+              <p id="det-client" class="font-body text-body-md font-medium text-on-surface">SARL Mitidja Distribution</p>
+              <p class="font-body text-body-sm text-on-surface-variant mt-1">Blida · +213 550 42 18 90</p>
+              <a href="../clients/Clients.html" class="inline-block mt-3 font-label text-label-sm text-primary hover:underline">Voir le profil client →</a>
+            </section>
+
+            <!-- Tâches et actions -->
+            <section class="bg-surface border border-outline-subtle rounded-md p-5">
+              <h2 class="font-title text-title-md text-on-surface mb-3">Tâches et actions</h2>
+              <div class="flex flex-col gap-2 text-body-sm">
+                <label class="flex items-center gap-2"><input type="checkbox" class="rounded border-outline text-primary"> <span>Déposer les conclusions</span></label>
+                <label class="flex items-center gap-2"><input type="checkbox" checked class="rounded border-outline text-primary"> <span class="line-through text-on-surface-variant">Notifier le client de la date</span></label>
+              </div>
+            </section>
+
+            <!-- Honoraires et paiements -->
+            <section class="bg-surface border border-outline-subtle rounded-md p-5">
+              <h2 class="font-title text-title-md text-on-surface mb-3">Honoraires et paiements</h2>
+              <div class="flex flex-col gap-2 text-body-sm">
+                <div class="flex justify-between"><span class="text-on-surface-variant">Convenus</span><span class="font-mono text-mono-sm tabular-nums">250 000 DZD</span></div>
+                <div class="flex justify-between"><span class="text-on-surface-variant">Encaissés</span><span class="font-mono text-mono-sm text-success tabular-nums">150 000 DZD</span></div>
+                <div class="flex justify-between pt-2 border-t border-outline-subtle"><span class="font-medium">Reste dû</span><span class="font-mono text-mono-sm text-warning tabular-nums">100 000 DZD</span></div>
+              </div>
+            </section>
+
+            <!-- Notes internes (Visually distinct confidential block) -->
+            <section class="bg-surface-subtle border border-outline rounded-md p-5">
+              <div class="flex items-center gap-2 mb-2 text-on-surface">
+                <i data-lucide="lock" class="w-4 h-4 text-primary"></i>
+                <h2 class="font-title text-title-sm">Notes internes — Confidentiel</h2>
+              </div>
+              <p class="font-body text-body-sm text-on-surface-subtle">Stratégie : insister sur la reconnaissance de dette signée le 14/05/2026. Ne pas transmettre cette note au client.</p>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal: Ajouter une activité -->
+  <div id="modal-add-activity" class="hidden fixed inset-0 z-50 bg-on-background/40 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="bg-surface border border-outline-subtle rounded-md shadow-lg max-w-md w-full p-5 flex flex-col gap-4">
+      <div class="flex items-center justify-between border-b border-outline-subtle pb-3">
+        <h2 class="font-headline text-headline-md text-on-surface">Ajouter une activité</h2>
+        <button type="button" onclick="closeModal(&#39;modal-add-activity&#39;)" class="p-1.5 rounded text-on-surface-variant hover:bg-surface-subtle"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form onsubmit="addActivity(event)" class="flex flex-col gap-3">
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-lg">Description de l&#39;événement</span>
+          <input id="act-text" type="text" required placeholder="Ex. Dépôt du mémoire en réplique" class="rounded border border-outline-subtle px-3 py-2 text-body-md">
+        </label>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal(&#39;modal-add-activity&#39;)" class="px-4 py-2 rounded border border-outline-subtle text-label-lg">Annuler</button>
+          <button type="submit" class="px-4 py-2 rounded bg-primary text-on-primary font-label text-label-lg">Ajouter</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Nouveau dossier -->
+  <div id="modal-new-case" class="hidden fixed inset-0 z-50 bg-on-background/40 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="bg-surface border border-outline-subtle rounded-md shadow-lg max-w-lg w-full overflow-hidden">
+      <div class="px-5 py-4 border-b border-outline-subtle flex items-center justify-between">
+        <h2 class="font-headline text-headline-md text-on-surface">Nouveau dossier</h2>
+        <button type="button" onclick="closeModal(&#39;modal-new-case&#39;)" class="p-1.5 rounded text-on-surface-variant hover:bg-surface-subtle"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form onsubmit="createCase(event)" class="p-5 flex flex-col gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-lg">Référence interne</span>
+            <input id="nc-ref" type="text" required value="DOS-2026-047" class="rounded border border-outline-subtle px-3 py-2 font-mono text-mono-sm">
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-lg">Domaine juridique</span>
+            <select id="nc-dom" class="rounded border border-outline-subtle px-3 py-2 text-body-md">
+              <option>Droit commercial</option><option>Droit civil</option><option>Droit pénal</option>
+              <option>Droit de la famille</option><option>Droit immobilier</option><option>Droit du travail</option>
+            </select>
+          </label>
+        </div>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-lg">Objet du dossier</span>
+          <input id="nc-obj" type="text" required placeholder="Ex. Contestation de licenciement" class="rounded border border-outline-subtle px-3 py-2 text-body-md">
+        </label>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-lg">Client</span>
+            <input id="nc-cli" type="text" required value="Kamel Benali" class="rounded border border-outline-subtle px-3 py-2 text-body-md">
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-lg">Juridiction</span>
+            <input id="nc-crt" type="text" required value="Tribunal de Blida" class="rounded border border-outline-subtle px-3 py-2 text-body-md">
+          </label>
+        </div>
+        <div class="pt-3 border-t border-outline-subtle flex justify-end gap-2">
+          <button type="button" onclick="closeModal(&#39;modal-new-case&#39;)" class="px-4 py-2 rounded border border-outline-subtle text-label-lg">Annuler</button>
+          <button type="submit" class="px-4 py-2 rounded bg-primary text-on-primary font-label text-label-lg">Créer le dossier</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-settings" class="hidden fixed inset-0 z-50 bg-on-background/40 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="bg-surface border border-outline-subtle rounded-md shadow-lg max-w-md w-full p-5 flex flex-col gap-4">
+      <div class="flex items-center justify-between border-b border-outline-subtle pb-3">
+        <h2 class="font-headline text-headline-md text-on-surface">Paramètres du cabinet</h2>
+        <button type="button" onclick="closeModal(&#39;modal-settings&#39;)" class="p-1.5 rounded text-on-surface-variant hover:bg-surface-subtle"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <p class="text-body-sm text-on-surface-variant">Cabinet Maître Karim Boudiaf · Barreau de Blida. Prototype Legal Office par BITA Agency.</p>
+      <div class="flex justify-end"><button type="button" onclick="closeModal(&#39;modal-settings&#39;)" class="px-4 py-2 rounded bg-primary text-on-primary font-label text-label-lg">Fermer</button></div>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden fixed bottom-5 end-5 z-50 bg-on-background text-surface px-4 py-2.5 rounded shadow-md font-label text-label-lg"></div>
+
+  <script>
+    const cases = [
+      { id: 1, ref: 'DOS-2026-041', obj: 'Recouvrement de créance commerciale', client: 'SARL Mitidja Distribution', domain: 'Droit commercial', court: 'Tribunal de Blida', open: '12/09/2026', next: '21/12/2026', status: 'En cours', timeline: ['20/12/2026 · Conclusions déposées au greffe', '04/11/2026 · Première audience de mise en état', '12/09/2026 · Ouverture du dossier et constitution'] },
+      { id: 2, ref: 'DOS-2026-038', obj: 'Litige de propriété foncière', client: 'Kamel Benali', domain: 'Droit immobilier', court: "Cour d'Alger", open: '03/08/2026', next: '22/12/2026', status: 'En cours', timeline: ['15/12/2026 · Réception du rapport d\'expertise', '03/08/2026 · Enregistrement de l\'appel'] },
+      { id: 3, ref: 'DOS-2026-044', obj: 'Procédure de garde et pension', client: 'Nadia Zerrouki', domain: 'Droit de la famille', court: 'Tribunal de Boufarik', open: '19/12/2026', next: '24/12/2026', status: 'Nouveau', timeline: ['19/12/2026 · Ouverture du dossier et requête introductive'] },
+      { id: 4, ref: 'DOS-2026-029', obj: 'Contentieux rupture contrat de travail', client: 'EURL Atlas Bâtiment', domain: 'Droit du travail', court: 'Tribunal de Médéa', open: '14/05/2026', next: '28/12/2026', status: 'En attente', timeline: ['18/12/2026 · Renvoi pour production de pièces', '14/05/2026 · Saisine du tribunal social'] },
+      { id: 5, ref: 'DOS-2026-019', obj: 'Défense pénale — Chèque sans provision', client: 'Sofiane Haddad', domain: 'Droit pénal', court: "Tribunal d'Alger", open: '10/02/2026', next: '—', status: 'Clôturé', timeline: ['30/10/2026 · Jugement rendu et dossier archivé', '10/02/2026 · Ouverture du dossier'] }
+    ];
+    let stFilter = 'Tous';
+    let activeCaseId = 1;
+
+    function badgeClass(st) {
+      if (st === 'Nouveau') return 'bg-primary-container text-primary';
+      if (st === 'En cours') return 'bg-info-container text-on-info-container';
+      if (st === 'En attente') return 'bg-warning-container text-on-warning-container';
+      return 'bg-success-container text-on-success-container';
+    }
+
+    function filterCases() {
+      const q = document.getElementById('case-search').value.toLowerCase();
+      const dom = document.getElementById('domain-filter').value;
+      const filtered = cases.filter(c => (stFilter === 'Tous' || c.status === stFilter) && (dom === 'Tous' || c.domain === dom) && (!q || c.ref.toLowerCase().includes(q) || c.obj.toLowerCase().includes(q) || c.client.toLowerCase().includes(q)));
+      document.getElementById('cases-tbody').innerHTML = filtered.map(c => `
+        <tr class="hover:bg-surface-subtle cursor-pointer transition-colors duration-state-change" onclick="openCaseDetail(${c.id})">
+          <td class="px-4 py-3.5 font-mono text-mono-sm text-primary tabular-nums">${c.ref}</td>
+          <td class="px-4 py-3.5 font-body text-body-md font-medium text-on-surface">${c.obj}</td>
+          <td class="px-4 py-3.5 font-body text-body-sm text-on-surface">${c.client}</td>
+          <td class="px-4 py-3.5 font-body text-body-sm text-on-surface-variant">${c.domain}</td>
+          <td class="px-4 py-3.5 font-body text-body-sm text-on-surface-variant">${c.court}</td>
+          <td class="px-4 py-3.5 font-mono text-mono-sm text-on-surface-variant tabular-nums">${c.open}</td>
+          <td class="px-4 py-3.5 font-mono text-mono-sm text-on-surface tabular-nums">${c.next}</td>
+          <td class="px-4 py-3.5"><span class="inline-flex px-2.5 py-0.5 rounded-sm ${badgeClass(c.status)} font-label text-label-sm">${c.status}</span></td>
+        </tr>
+      `).join('') || '<tr><td colspan="8" class="px-4 py-8 text-center text-body-sm text-on-surface-variant">Aucun dossier trouvé.</td></tr>';
+    }
+
+    function setStatusFilter(s, btn) {
+      stFilter = s;
+      document.querySelectorAll('.st-btn').forEach(b => b.className = 'st-btn px-3 py-1.5 rounded border border-outline-subtle text-on-surface-variant hover:bg-surface-subtle font-label text-label-lg');
+      btn.className = 'st-btn px-3 py-1.5 rounded bg-primary-container text-primary font-label text-label-lg';
+      filterCases();
+    }
+
+    function openCaseDetail(id) {
+      activeCaseId = id;
+      const c = cases.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById('det-ref').textContent = c.ref;
+      document.getElementById('det-title').textContent = c.obj;
+      document.getElementById('det-status').textContent = c.status;
+      document.getElementById('det-status').className = `inline-flex px-2 py-0.5 rounded-sm ${badgeClass(c.status)} font-label text-label-sm`;
+      document.getElementById('det-domain').textContent = c.domain;
+      document.getElementById('det-open').textContent = c.open;
+      document.getElementById('det-court').textContent = c.court;
+      document.getElementById('det-client').textContent = c.client;
+      renderTimeline(c);
+      document.getElementById('view-list').classList.add('hidden');
+      document.getElementById('view-detail').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function renderTimeline(c) {
+      document.getElementById('det-timeline').innerHTML = c.timeline.map((t, i) => `
+        <li class="relative">
+          <span class="absolute -start-[25px] top-1.5 w-2.5 h-2.5 rounded-full ${i === 0 ? 'bg-primary' : 'bg-outline'} ring-4 ring-surface"></span>
+          <p class="font-body text-body-sm text-on-surface">${t}</p>
+        </li>
+      `).join('');
+    }
+
+    function addActivity(e) {
+      e.preventDefault();
+      const c = cases.find(x => x.id === activeCaseId);
+      const txt = document.getElementById('act-text').value;
+      c.timeline.unshift(`20/12/2026 · ${txt}`);
+      document.getElementById('act-text').value = '';
+      closeModal('modal-add-activity');
+      renderTimeline(c);
+      showToast('Activité ajoutée à la chronologie du dossier.');
+    }
+
+    function createCase(e) {
+      e.preventDefault();
+      cases.unshift({
+        id: Date.now(),
+        ref: document.getElementById('nc-ref').value,
+        obj: document.getElementById('nc-obj').value,
+        client: document.getElementById('nc-cli').value,
+        domain: document.getElementById('nc-dom').value,
+        court: document.getElementById('nc-crt').value,
+        open: '20/12/2026', next: 'À programmer', status: 'Nouveau',
+        timeline: ['20/12/2026 · Ouverture du dossier']
+      });
+      closeModal('modal-new-case');
+      filterCases();
+      showToast('Nouveau dossier créé avec succès.');
+    }
+
+    function showListView() {
+      document.getElementById('view-detail').classList.add('hidden');
+      document.getElementById('view-list').classList.remove('hidden');
+    }
+    function toggleSidebar() {
+      const sb = document.getElementById('app-sidebar');
+      sb.classList.toggle('-translate-x-full'); sb.classList.toggle('rtl:translate-x-full');
+      document.getElementById('sidebar-backdrop').classList.toggle('hidden');
+    }
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.remove('hidden'); setTimeout(() => t.classList.add('hidden'), 3000); }
+    function setLang(lang) {
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('lang-fr').className = lang === 'fr' ? 'px-2 py-1 rounded-sm bg-surface text-on-surface font-label text-label-sm shadow-sm' : 'px-2 py-1 rounded-sm text-on-surface-variant font-label text-label-sm';
+      document.getElementById('lang-ar').className = lang === 'ar' ? 'px-2 py-1 rounded-sm bg-surface text-on-surface font-label text-label-sm shadow-sm' : 'px-2 py-1 rounded-sm text-on-surface-variant font-label text-label-sm';
+    }
+    document.addEventListener('DOMContentLoaded', () => { filterCases(); lucide.createIcons(); });
+  </script>
+
+
+</body></html>

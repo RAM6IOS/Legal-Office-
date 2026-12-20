@@ -1,0 +1,518 @@
+<!DOCTYPE html><html lang="fr" dir="ltr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestion des clients — Legal Office</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="262c2c7c528337ba===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#441AFF',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#3600E1',
+        'primary-container': '#F3EEFF',
+        'on-primary-container': '#130067',
+        'background': '#F5F1E9',
+        'on-background': '#111318',
+        'surface': '#FFFFFF',
+        'on-surface': '#111318',
+        'surface-subtle': '#FAF8F4',
+        'on-surface-subtle': '#484741',
+        'surface-muted': '#E6E2DA',
+        'on-surface-muted': '#31302B',
+        'on-surface-variant': '#605E58',
+        'outline': '#C9C6BF',
+        'outline-subtle': '#E6E2DA',
+        'success': '#166534',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#9A3412',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFEDD5',
+        'on-warning-container': '#7C2D12',
+        'error': '#93000A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+        'info': '#1E40AF',
+        'on-info': '#FFFFFF',
+        'info-container': '#DBEAFE',
+        'on-info-container': '#1E3A8A',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '10px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '28px',
+        'page-margin': '28px',
+      },
+      fontFamily: {
+        'headline': ['"Geist"', 'sans-serif'],
+        'title': ['"Geist"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-on-background/40 z-30 lg:hidden hidden" onclick="toggleSidebar()"></div>
+
+    <!-- Persistent Left Sidebar -->
+    <aside id="app-sidebar" class="fixed inset-y-0 start-0 z-40 w-64 min-h-screen bg-surface border-e border-outline-subtle flex flex-col justify-between -translate-x-full rtl:translate-x-full lg:translate-x-0 lg:rtl:translate-x-0 lg:static transition-transform duration-surface-enter">
+      <div class="flex flex-col">
+        <div class="h-16 px-5 flex items-center justify-between border-b border-outline-subtle">
+          <a href="../tableau-de-bord/TableauDeBord.html" class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center">
+              <i data-lucide="scale" class="w-4 h-4"></i>
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-tight">Legal Office</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">by BITA Agency</span>
+            </div>
+          </a>
+          <button type="button" onclick="toggleSidebar()" class="lg:hidden p-1.5 rounded text-on-surface-variant hover:bg-surface-subtle" aria-label="Fermer le menu">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <nav class="p-3 flex flex-col gap-1" aria-label="Navigation principale">
+          <a href="../tableau-de-bord/TableauDeBord.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg" data-i18n="nav_dashboard">Tableau de bord</span>
+          </a>
+          <a href="../clients/Clients.html" class="flex items-center gap-3 px-3 py-2 rounded bg-primary-container text-primary font-medium transition-colors duration-state-change">
+            <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg" data-i18n="nav_clients">Clients</span>
+          </a>
+          <a href="../dossiers/Dossiers.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">
+            <i data-lucide="briefcase" class="w-4 h-4 shrink-0"></i>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg" data-i18n="nav_cases">Dossiers</span>
+          </a>
+          <a href="../audiences-agenda/AudiencesAgenda.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">
+            <i data-lucide="gavel" class="w-4 h-4 shrink-0"></i>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg" data-i18n="nav_hearings">Audiences</span>
+          </a>
+          <a href="../audiences-agenda/AudiencesAgenda.html?view=agenda" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">
+            <i data-lucide="calendar" class="w-4 h-4 shrink-0"></i>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg" data-i18n="nav_agenda">Agenda</span>
+          </a>
+          <a href="../taches/Taches.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">
+            <i data-lucide="check-square" class="w-4 h-4 shrink-0"></i>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg" data-i18n="nav_tasks">Tâches</span>
+          </a>
+          <a href="../documents/Documents.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">
+            <i data-lucide="folder-open" class="w-4 h-4 shrink-0"></i>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg" data-i18n="nav_documents">Documents</span>
+          </a>
+          <a href="../honoraires-paiements/HonorairesPaiements.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">
+            <i data-lucide="wallet" class="w-4 h-4 shrink-0"></i>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg" data-i18n="nav_billing">Honoraires &amp; Paiements</span>
+          </a>
+          <a href="../rapports/Rapports.html" class="flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">
+            <i data-lucide="bar-chart-2" class="w-4 h-4 shrink-0"></i>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg" data-i18n="nav_reports">Rapports</span>
+          </a>
+          <button type="button" onclick="openModal(&#39;modal-settings&#39;)" class="w-full flex items-center gap-3 px-3 py-2 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change text-start">
+            <i data-lucide="settings" class="w-4 h-4 shrink-0"></i>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg" data-i18n="nav_settings">Paramètres</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="p-3 border-t border-outline-subtle">
+        <div class="flex items-center gap-3 px-2 py-2 rounded bg-surface-subtle">
+          <div class="w-8 h-8 rounded-full bg-primary-container text-primary flex items-center justify-center shrink-0 font-label text-label-sm">KB</div>
+          <div class="min-w-0 flex-1">
+            <p class="font-label text-label-lg text-on-surface truncate">Me. Karim Boudiaf</p>
+            <p class="font-label text-label-sm text-on-surface-variant truncate">Associé gérant · Blida</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="h-16 bg-surface border-b border-outline-subtle px-4 lg:px-page-margin flex items-center justify-between gap-4 sticky top-0 z-20">
+        <div class="flex items-center gap-3 flex-1 max-w-md">
+          <button type="button" onclick="toggleSidebar()" class="lg:hidden p-2 rounded border border-outline-subtle text-on-surface hover:bg-surface-subtle" aria-label="Ouvrir le menu">
+            <i data-lucide="menu" class="w-4 h-4"></i>
+          </button>
+          <div class="relative flex-1">
+            <span aria-hidden="true" class="absolute inset-y-0 start-3 flex items-center text-on-surface-variant pointer-events-none"><i data-lucide="search" class="w-4 h-4"></i></span>
+            <input type="search" placeholder="Rechercher un dossier, client, audience..." oninput="filterClients(this.value)" class="w-full rounded border border-outline-subtle bg-surface-subtle ps-9 pe-3 py-1.5 text-body-sm text-on-surface placeholder:text-on-surface-variant focus:bg-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+          </div>
+        </div>
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button type="button" onclick="openModal(&#39;modal-new-case&#39;)" class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span class="font-label text-label-lg hidden sm:inline" data-i18n="btn_new_case">Nouveau dossier</span>
+          </button>
+          <div class="inline-flex rounded border border-outline-subtle bg-surface-subtle p-0.5">
+            <button type="button" id="lang-fr" onclick="setLang(&#39;fr&#39;)" class="px-2 py-1 rounded-sm bg-surface text-on-surface font-label text-label-sm shadow-sm">FR</button>
+            <button type="button" id="lang-ar" onclick="setLang(&#39;ar&#39;)" class="px-2 py-1 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-sm">AR</button>
+          </div>
+          <button type="button" onclick="document.getElementById(&#39;notif-panel&#39;).classList.toggle(&#39;hidden&#39;)" class="relative inline-flex items-center justify-center w-9 h-9 rounded border border-outline-subtle bg-surface text-on-surface-variant hover:bg-surface-subtle" aria-label="Notifications">
+            <i data-lucide="bell" class="w-4 h-4"></i>
+            <span class="absolute top-1.5 end-1.5 w-2 h-2 rounded-full bg-primary"></span>
+          </button>
+        </div>
+      </header>
+
+      <div id="notif-panel" class="hidden fixed top-16 end-4 w-80 bg-surface border border-outline-subtle rounded-md shadow-md z-30 p-3">
+        <p class="font-title text-title-sm text-on-surface mb-2">Notifications</p>
+        <p class="font-body text-body-sm text-on-surface-variant">Audience demain à 09:00 · Tribunal de Blida</p>
+      </div>
+
+      <main class="flex-1 p-4 sm:p-page-margin max-w-7xl w-full mx-auto flex flex-col gap-gutter-lg">
+        <!-- Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-background" data-i18n="page_title">Gestion des clients</h1>
+            <p class="font-body text-body-md text-on-surface-variant mt-1">Répertoire des particuliers et entreprises suivis par le cabinet.</p>
+          </div>
+          <button type="button" onclick="openModal(&#39;modal-new-client&#39;)" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-primary text-on-primary hover:bg-primary-hover font-label text-label-lg">
+            <i data-lucide="user-plus" class="w-4 h-4"></i>
+            <span>Nouveau client</span>
+          </button>
+        </div>
+
+        <!-- Filters -->
+        <div class="bg-surface border border-outline-subtle rounded-md p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <div class="relative flex-1 max-w-sm">
+            <span class="absolute inset-y-0 start-3 flex items-center text-on-surface-variant pointer-events-none"><i data-lucide="search" class="w-4 h-4"></i></span>
+            <input id="client-search" type="search" oninput="filterClients(this.value)" placeholder="Filtrer par nom, téléphone ou e-mail..." class="w-full rounded border border-outline-subtle bg-surface-subtle ps-9 pe-3 py-1.5 text-body-sm focus:bg-surface focus:border-primary focus:ring-primary">
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="setTypeFilter(&#39;Tous&#39;, this)" class="filter-btn px-3 py-1.5 rounded bg-primary-container text-primary font-label text-label-lg">Tous (5)</button>
+            <button type="button" onclick="setTypeFilter(&#39;Particulier&#39;, this)" class="filter-btn px-3 py-1.5 rounded border border-outline-subtle text-on-surface-variant hover:bg-surface-subtle font-label text-label-lg">Particuliers</button>
+            <button type="button" onclick="setTypeFilter(&#39;Entreprise&#39;, this)" class="filter-btn px-3 py-1.5 rounded border border-outline-subtle text-on-surface-variant hover:bg-surface-subtle font-label text-label-lg">Entreprises</button>
+          </div>
+        </div>
+
+        <!-- Clients Table -->
+        <section class="bg-surface border border-outline-subtle rounded-md overflow-hidden shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-start border-collapse">
+              <thead class="bg-surface-subtle border-b border-outline-subtle">
+                <tr>
+                  <th scope="col" class="px-5 py-3 text-start font-label text-label-sm text-on-surface-variant uppercase">Nom complet</th>
+                  <th scope="col" class="px-5 py-3 text-start font-label text-label-sm text-on-surface-variant uppercase">Type de client</th>
+                  <th scope="col" class="px-5 py-3 text-start font-label text-label-sm text-on-surface-variant uppercase">Téléphone</th>
+                  <th scope="col" class="px-5 py-3 text-start font-label text-label-sm text-on-surface-variant uppercase">Adresse e-mail</th>
+                  <th scope="col" class="px-5 py-3 text-start font-label text-label-sm text-on-surface-variant uppercase">Dossiers</th>
+                  <th scope="col" class="px-5 py-3 text-start font-label text-label-sm text-on-surface-variant uppercase">Date d&#39;ajout</th>
+                  <th scope="col" class="px-5 py-3 text-end font-label text-label-sm text-on-surface-variant uppercase">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="clients-tbody" class="divide-y divide-outline-subtle"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Client Profile Drawer -->
+  <div id="drawer-client" class="hidden fixed inset-0 z-50 bg-on-background/40 flex justify-end" role="dialog" aria-modal="true">
+    <div class="bg-surface w-full max-w-2xl min-h-screen overflow-y-auto shadow-xl border-s border-outline-subtle flex flex-col">
+      <div class="px-6 py-4 border-b border-outline-subtle flex items-center justify-between sticky top-0 bg-surface z-10">
+        <div>
+          <span id="drawer-type" class="inline-flex px-2 py-0.5 rounded-sm bg-primary-container text-primary font-label text-label-sm mb-1">Entreprise</span>
+          <h2 id="drawer-name" class="font-headline text-headline-md text-on-surface">SARL Mitidja Distribution</h2>
+        </div>
+        <button type="button" onclick="closeModal(&#39;drawer-client&#39;)" class="p-2 rounded border border-outline-subtle text-on-surface-variant hover:bg-surface-subtle"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-6 flex flex-col gap-6">
+        <!-- Personal & Contact Info -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="p-4 rounded bg-surface-subtle border border-outline-subtle">
+            <h3 class="font-title text-title-sm text-on-surface mb-2">Informations personnelles</h3>
+            <p id="drawer-info" class="font-body text-body-sm text-on-surface-variant">RC : 16/00-094812B19 · Wilaya de Blida</p>
+            <p id="drawer-address" class="font-body text-body-sm text-on-surface-variant mt-1">Zone Industrielle Ben Boulaïd, Blida</p>
+          </div>
+          <div class="p-4 rounded bg-surface-subtle border border-outline-subtle">
+            <h3 class="font-title text-title-sm text-on-surface mb-2">Coordonnées</h3>
+            <p id="drawer-phone" class="font-mono text-mono-sm text-on-surface">+213 550 42 18 90</p>
+            <p id="drawer-email" class="font-body text-body-sm text-on-surface-variant mt-1">direction@mitidja-distrib.dz</p>
+          </div>
+        </div>
+
+        <!-- Financial Summary -->
+        <div class="grid grid-cols-3 gap-3">
+          <div class="p-3.5 rounded border border-outline-subtle">
+            <p class="font-label text-label-sm text-on-surface-variant">Total facturé</p>
+            <p id="drawer-billed" class="font-mono text-title-md text-on-surface tabular-nums mt-1">450 000 DZD</p>
+          </div>
+          <div class="p-3.5 rounded border border-outline-subtle">
+            <p class="font-label text-label-sm text-on-surface-variant">Encaissé</p>
+            <p id="drawer-paid" class="font-mono text-title-md text-success tabular-nums mt-1">300 000 DZD</p>
+          </div>
+          <div class="p-3.5 rounded border border-outline-subtle">
+            <p class="font-label text-label-sm text-on-surface-variant">Reste dû</p>
+            <p id="drawer-due" class="font-mono text-title-md text-warning tabular-nums mt-1">150 000 DZD</p>
+          </div>
+        </div>
+
+        <!-- Associated Cases -->
+        <div>
+          <h3 class="font-title text-title-md text-on-surface mb-2">Dossiers juridiques associés</h3>
+          <div id="drawer-cases" class="divide-y divide-outline-subtle border border-outline-subtle rounded-md"></div>
+        </div>
+
+        <!-- Previous Appointments & Documents -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="border border-outline-subtle rounded-md p-4">
+            <h3 class="font-title text-title-sm text-on-surface mb-2">Rendez-vous précédents</h3>
+            <ul class="flex flex-col gap-2 text-body-sm text-on-surface-variant">
+              <li>12/12/2026 · Consultation stratégie d&#39;appel</li>
+              <li>28/11/2026 · Remise des pièces comptables</li>
+            </ul>
+          </div>
+          <div class="border border-outline-subtle rounded-md p-4">
+            <h3 class="font-title text-title-sm text-on-surface mb-2">Documents</h3>
+            <ul class="flex flex-col gap-2 text-body-sm text-primary">
+              <li>Statuts_SARL_Mitidja.pdf</li>
+              <li>Mise_en_demeure_huissier.pdf</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Activity History -->
+        <div>
+          <h3 class="font-title text-title-sm text-on-surface mb-2">Historique d&#39;activité</h3>
+          <div class="border-s-2 border-outline-subtle ps-4 flex flex-col gap-3 text-body-sm">
+            <div><span class="font-medium text-on-surface">19/12/2026</span> — Conclusions déposées par Me. Khelifi</div>
+            <div><span class="font-medium text-on-surface">10/12/2026</span> — Provision d&#39;honoraires encaissée (150 000 DZD)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Nouveau client -->
+  <div id="modal-new-client" class="hidden fixed inset-0 z-50 bg-on-background/40 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="bg-surface border border-outline-subtle rounded-md shadow-lg max-w-lg w-full overflow-hidden">
+      <div class="px-5 py-4 border-b border-outline-subtle flex items-center justify-between">
+        <h2 class="font-headline text-headline-md text-on-surface">Nouveau client</h2>
+        <button type="button" onclick="closeModal(&#39;modal-new-client&#39;)" class="p-1.5 rounded text-on-surface-variant hover:bg-surface-subtle"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form onsubmit="addClient(event)" class="p-5 flex flex-col gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-lg text-on-surface">Type de client</span>
+            <select id="nc-type" class="rounded border border-outline-subtle px-3 py-2 text-body-md focus:border-primary focus:ring-primary">
+              <option value="Particulier">Particulier</option>
+              <option value="Entreprise">Entreprise</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-lg text-on-surface">Nom complet / Raison sociale</span>
+            <input id="nc-name" type="text" required placeholder="Ex. Farid Mansouri" class="rounded border border-outline-subtle px-3 py-2 text-body-md focus:border-primary focus:ring-primary">
+          </label>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-lg text-on-surface">Téléphone</span>
+            <input id="nc-phone" type="tel" required placeholder="+213 555 00 00 00" class="rounded border border-outline-subtle px-3 py-2 text-body-md focus:border-primary focus:ring-primary">
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-lg text-on-surface">Adresse e-mail</span>
+            <input id="nc-email" type="email" required placeholder="client@exemple.dz" class="rounded border border-outline-subtle px-3 py-2 text-body-md focus:border-primary focus:ring-primary">
+          </label>
+        </div>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-lg text-on-surface">Adresse (Wilaya)</span>
+          <input id="nc-addr" type="text" placeholder="Ex. Rue Didouche Mourad, Alger" class="rounded border border-outline-subtle px-3 py-2 text-body-md focus:border-primary focus:ring-primary">
+        </label>
+        <div class="pt-3 border-t border-outline-subtle flex justify-end gap-2">
+          <button type="button" onclick="closeModal(&#39;modal-new-client&#39;)" class="px-4 py-2 rounded border border-outline-subtle text-label-lg text-on-surface hover:bg-surface-subtle">Annuler</button>
+          <button type="submit" class="px-4 py-2 rounded bg-primary text-on-primary hover:bg-primary-hover font-label text-label-lg">Enregistrer le client</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Shared Modal: Nouveau dossier -->
+  <div id="modal-new-case" class="hidden fixed inset-0 z-50 bg-on-background/40 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="bg-surface border border-outline-subtle rounded-md shadow-lg max-w-lg w-full p-5 flex flex-col gap-4">
+      <div class="flex items-center justify-between border-b border-outline-subtle pb-3">
+        <h2 class="font-headline text-headline-md text-on-surface">Nouveau dossier</h2>
+        <button type="button" onclick="closeModal(&#39;modal-new-case&#39;)" class="p-1.5 rounded text-on-surface-variant hover:bg-surface-subtle"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <p class="text-body-sm text-on-surface-variant">Créez un nouveau dossier depuis l&#39;espace Dossiers ou associez-le à un client existant.</p>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeModal(&#39;modal-new-case&#39;)" class="px-4 py-2 rounded border border-outline-subtle text-label-lg">Fermer</button>
+        <a href="../dossiers/Dossiers.html" class="px-4 py-2 rounded bg-primary text-on-primary font-label text-label-lg">Ouvrir la gestion des dossiers</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-settings" class="hidden fixed inset-0 z-50 bg-on-background/40 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="bg-surface border border-outline-subtle rounded-md shadow-lg max-w-md w-full p-5 flex flex-col gap-4">
+      <div class="flex items-center justify-between border-b border-outline-subtle pb-3">
+        <h2 class="font-headline text-headline-md text-on-surface">Paramètres du cabinet</h2>
+        <button type="button" onclick="closeModal(&#39;modal-settings&#39;)" class="p-1.5 rounded text-on-surface-variant hover:bg-surface-subtle"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <p class="text-body-sm text-on-surface-variant">Cabinet Maître Karim Boudiaf · Barreau de Blida. Prototype de démonstration Legal Office par BITA Agency.</p>
+      <div class="flex justify-end"><button type="button" onclick="closeModal(&#39;modal-settings&#39;)" class="px-4 py-2 rounded bg-primary text-on-primary font-label text-label-lg">Fermer</button></div>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden fixed bottom-5 end-5 z-50 bg-on-background text-surface px-4 py-2.5 rounded shadow-md font-label text-label-lg"></div>
+
+  <script>
+    const clients = [
+      { id: 1, name: 'SARL Mitidja Distribution', type: 'Entreprise', phone: '+213 550 42 18 90', email: 'direction@mitidja-distrib.dz', casesCount: 3, added: '14/03/2026', addr: 'Zone Industrielle Ben Boulaïd, Blida', info: 'RC : 09/00-094812B19', billed: '450 000 DZD', paid: '300 000 DZD', due: '150 000 DZD', cases: ['DOS-2026-041 · Recouvrement créance (Tribunal de Blida)', 'DOS-2026-019 · Rupture contrat fournisseur'] },
+      { id: 2, name: 'Kamel Benali', type: 'Particulier', phone: '+213 661 19 84 02', email: 'k.benali@poste.dz', casesCount: 1, added: '02/06/2026', addr: 'Hydra, Alger', info: 'CIN : 109840219004', billed: '180 000 DZD', paid: '180 000 DZD', due: '0 DZD', cases: ['DOS-2026-038 · Litige foncier (Cour d\'Alger)'] },
+      { id: 3, name: 'Nadia Zerrouki', type: 'Particulier', phone: '+213 770 88 31 45', email: 'n.zerrouki@gmail.com', casesCount: 1, added: '19/12/2026', addr: 'Boufarik, Blida', info: 'CIN : 112948201944', billed: '95 000 DZD', paid: '50 000 DZD', due: '45 000 DZD', cases: ['DOS-2026-044 · Garde et pension alimentaire (Tribunal de Boufarik)'] },
+      { id: 4, name: 'EURL Atlas Bâtiment', type: 'Entreprise', phone: '+213 552 90 11 73', email: 'juridique@atlas-btp.dz', casesCount: 2, added: '22/08/2026', addr: 'Pôle Urbain, Médéa', info: 'RC : 26/00-112904B21', billed: '320 000 DZD', paid: '120 000 DZD', due: '200 000 DZD', cases: ['DOS-2026-029 · Contentieux social (Tribunal de Médéa)'] },
+      { id: 5, name: 'Sofiane Haddad', type: 'Particulier', phone: '+213 662 45 77 18', email: 'sofiane.haddad@yahoo.fr', casesCount: 1, added: '11/10/2026', addr: 'Bab Ezzouar, Alger', info: 'CIN : 104482019283', billed: '140 000 DZD', paid: '140 000 DZD', due: '0 DZD', cases: ['DOS-2026-033 · Défense pénale (Tribunal d\'Alger)'] }
+    ];
+    let currentType = 'Tous';
+    let currentQuery = '';
+
+    function renderClients() {
+      const tbody = document.getElementById('clients-tbody');
+      const filtered = clients.filter(c => {
+        const matchType = currentType === 'Tous' || c.type === currentType;
+        const q = currentQuery.toLowerCase();
+        const matchQ = !q || c.name.toLowerCase().includes(q) || c.phone.includes(q) || c.email.toLowerCase().includes(q);
+        return matchType && matchQ;
+      });
+      tbody.innerHTML = filtered.map(c => `
+        <tr class="hover:bg-surface-subtle cursor-pointer transition-colors duration-state-change" onclick="openClientDrawer(${c.id})">
+          <td class="px-5 py-3.5 font-body text-body-md font-medium text-on-surface">${c.name}</td>
+          <td class="px-5 py-3.5"><span class="inline-flex px-2.5 py-0.5 rounded-sm ${c.type === 'Entreprise' ? 'bg-primary-container text-primary' : 'bg-surface-muted text-on-surface-muted'} font-label text-label-sm">${c.type}</span></td>
+          <td class="px-5 py-3.5 font-mono text-mono-sm text-on-surface-variant tabular-nums">${c.phone}</td>
+          <td class="px-5 py-3.5 font-body text-body-sm text-on-surface-variant">${c.email}</td>
+          <td class="px-5 py-3.5 font-mono text-mono-sm text-on-surface tabular-nums">${c.casesCount}</td>
+          <td class="px-5 py-3.5 font-mono text-mono-sm text-on-surface-variant tabular-nums">${c.added}</td>
+          <td class="px-5 py-3.5 text-end">
+            <button type="button" onclick="event.stopPropagation(); openClientDrawer(${c.id})" class="px-2.5 py-1 rounded border border-outline-subtle text-label-sm text-on-surface hover:border-primary hover:text-primary">Profil</button>
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="7" class="px-5 py-8 text-center text-body-sm text-on-surface-variant">Aucun client ne correspond à votre recherche.</td></tr>';
+    }
+
+    function openClientDrawer(id) {
+      const c = clients.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById('drawer-type').textContent = c.type;
+      document.getElementById('drawer-name').textContent = c.name;
+      document.getElementById('drawer-info').textContent = c.info;
+      document.getElementById('drawer-address').textContent = c.addr;
+      document.getElementById('drawer-phone').textContent = c.phone;
+      document.getElementById('drawer-email').textContent = c.email;
+      document.getElementById('drawer-billed').textContent = c.billed;
+      document.getElementById('drawer-paid').textContent = c.paid;
+      document.getElementById('drawer-due').textContent = c.due;
+      document.getElementById('drawer-cases').innerHTML = c.cases.map(cs => `
+        <a href="../dossiers/Dossiers.html" class="px-4 py-3 flex items-center justify-between hover:bg-surface-subtle">
+          <span class="font-body text-body-sm text-on-surface">${cs}</span>
+          <span class="font-label text-label-sm text-primary">Ouvrir</span>
+        </a>
+      `).join('');
+      openModal('drawer-client');
+    }
+
+    function setTypeFilter(t, btn) {
+      currentType = t;
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        b.className = 'filter-btn px-3 py-1.5 rounded border border-outline-subtle text-on-surface-variant hover:bg-surface-subtle font-label text-label-lg';
+      });
+      btn.className = 'filter-btn px-3 py-1.5 rounded bg-primary-container text-primary font-label text-label-lg';
+      renderClients();
+    }
+    function filterClients(q) { currentQuery = q; renderClients(); }
+    function addClient(e) {
+      e.preventDefault();
+      clients.unshift({
+        id: Date.now(),
+        name: document.getElementById('nc-name').value,
+        type: document.getElementById('nc-type').value,
+        phone: document.getElementById('nc-phone').value,
+        email: document.getElementById('nc-email').value,
+        casesCount: 0,
+        added: '20/12/2026',
+        addr: document.getElementById('nc-addr').value || 'Blida, Algérie',
+        info: 'Nouveau dossier client',
+        billed: '0 DZD', paid: '0 DZD', due: '0 DZD', cases: []
+      });
+      closeModal('modal-new-client');
+      renderClients();
+      showToast('Nouveau client ajouté au répertoire.');
+    }
+
+    function toggleSidebar() {
+      const sb = document.getElementById('app-sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      sb.classList.toggle('-translate-x-full');
+      sb.classList.toggle('rtl:translate-x-full');
+      bd.classList.toggle('hidden');
+    }
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 3000);
+    }
+    function setLang(lang) {
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('lang-fr').className = lang === 'fr' ? 'px-2 py-1 rounded-sm bg-surface text-on-surface font-label text-label-sm shadow-sm' : 'px-2 py-1 rounded-sm text-on-surface-variant font-label text-label-sm';
+      document.getElementById('lang-ar').className = lang === 'ar' ? 'px-2 py-1 rounded-sm bg-surface text-on-surface font-label text-label-sm shadow-sm' : 'px-2 py-1 rounded-sm text-on-surface-variant font-label text-label-sm';
+    }
+    document.addEventListener('DOMContentLoaded', () => { renderClients(); lucide.createIcons(); });
+  </script>
+
+
+</body></html>
