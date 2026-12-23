@@ -1,6 +1,7 @@
 import type {
   CaseStatus,
   ClientType,
+  ConsultationStatus,
   HearingStatus,
   PaymentStatus,
   TaskPriority,
@@ -70,6 +71,21 @@ export function PaymentStatusBadge({ status }: { status: PaymentStatus }) {
     Payé: 'bg-success-container text-on-success-container',
     Partiel: 'bg-warning-container text-on-warning-container',
     Impayé: 'bg-error-container text-on-error-container',
+  };
+  return (
+    <span className={`inline-flex px-2.5 py-0.5 rounded-sm font-label text-label-sm whitespace-nowrap ${styles[status]}`}>
+      {status}
+    </span>
+  );
+}
+
+export function ConsultationStatusBadge({ status }: { status: ConsultationStatus }) {
+  const styles: Record<ConsultationStatus, string> = {
+    Nouveau: 'bg-primary-container text-primary',
+    Contacté: 'bg-warning-container text-on-warning-container',
+    'Rendez-vous planifié': 'bg-info-container text-on-info-container',
+    'Converti en client': 'bg-success-container text-on-success-container',
+    Annulé: 'bg-surface-muted text-on-surface-muted',
   };
   return (
     <span className={`inline-flex px-2.5 py-0.5 rounded-sm font-label text-label-sm whitespace-nowrap ${styles[status]}`}>

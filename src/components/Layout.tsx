@@ -10,6 +10,7 @@ import {
   Gavel,
   LayoutDashboard,
   Menu,
+  MessageSquareText,
   Plus,
   Scale,
   Search,
@@ -25,6 +26,7 @@ import type { ViewRoute } from '../types/legal';
 export type ModalKey =
   | 'new-case'
   | 'new-client'
+  | 'new-consultation'
   | 'new-hearing'
   | 'new-task'
   | 'upload-doc'
@@ -39,6 +41,7 @@ interface LayoutProps {
 const NAV_ITEMS: { key: ViewRoute; icon: React.ComponentType<{ className?: string }>; labelKey: string }[] = [
   { key: 'dashboard', icon: LayoutDashboard, labelKey: 'nav_dashboard' },
   { key: 'clients', icon: Users, labelKey: 'nav_clients' },
+  { key: 'consultations', icon: MessageSquareText, labelKey: 'nav_consultations' },
   { key: 'cases', icon: Briefcase, labelKey: 'nav_cases' },
   { key: 'hearings', icon: Gavel, labelKey: 'nav_hearings' },
   { key: 'agenda', icon: Calendar, labelKey: 'nav_agenda' },
@@ -58,6 +61,7 @@ export function Layout({ children, onOpenModal }: LayoutProps) {
     setActiveView,
     openCaseByRef,
     openClientByName,
+    openConsultationById,
     markAllNotificationsRead,
     markNotificationRead,
     toast,
@@ -139,6 +143,22 @@ export function Layout({ children, onOpenModal }: LayoutProps) {
       }
     });
 
+    db.consultations.forEach((cons) => {
+      if (
+        cons.fullName.toLowerCase().includes(q) ||
+        cons.phone.toLowerCase().includes(q) ||
+        cons.reason.toLowerCase().includes(q) ||
+        cons.domain.toLowerCase().includes(q)
+      ) {
+        results.push({
+          id: `cons-${cons.id}`,
+          label: `${cons.fullName} · ${cons.status}`,
+          sub: `Consultation (${cons.domain}) · ${cons.reason}`,
+          onSelect: () => openConsultationById(cons.id),
+        });
+      }
+    });
+
     db.documents.forEach((d) => {
       if (
         d.name.toLowerCase().includes(q) ||
@@ -154,10 +174,12 @@ export function Layout({ children, onOpenModal }: LayoutProps) {
     });
 
     return results.slice(0, 7);
-  }, [db, searchQuery, openCaseByRef, openClientByName, setActiveView]);
+  }, [db, searchQuery, openCaseByRef, openClientByName, openConsultationById, setActiveView]);
 
   const primaryAction = useMemo<{ label: string; modal: ModalKey; icon: 'plus' | 'upload' }>(() => {
     switch (activeView) {
+      case 'consultations':
+        return { label: t('btn_new_consultation'), modal: 'new-consultation', icon: 'plus' };
       case 'hearings':
       case 'agenda':
         return { label: t('btn_new_hearing'), modal: 'new-hearing', icon: 'plus' };

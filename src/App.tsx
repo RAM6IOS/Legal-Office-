@@ -10,6 +10,7 @@ import { LegalProvider, useLegalStore } from './store/useLegalStore';
 import { BillingView } from './views/BillingView';
 import { CasesView } from './views/CasesView';
 import { ClientsView } from './views/ClientsView';
+import { ConsultationsView } from './views/ConsultationsView';
 import { DashboardView } from './views/DashboardView';
 import { DocumentsView } from './views/DocumentsView';
 import { HearingsAgendaView } from './views/HearingsAgendaView';
@@ -26,6 +27,8 @@ function LegalAppShell() {
         return <DashboardView />;
       case 'clients':
         return <ClientsView onOpenModal={setActiveModal} />;
+      case 'consultations':
+        return <ConsultationsView onOpenModal={setActiveModal} />;
       case 'cases':
         return <CasesView onOpenModal={setActiveModal} />;
       case 'hearings':

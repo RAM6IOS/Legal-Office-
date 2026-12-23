@@ -1,4 +1,4 @@
-import { ArrowRight, Briefcase, CheckSquare, Gavel, Users } from 'lucide-react';
+import { ArrowRight, Briefcase, CheckSquare, Gavel, MessageSquareText, Users } from 'lucide-react';
 import { HearingStatusBadge, PriorityBadge } from '../components/StatusBadge';
 import { formatDzd } from '../data/seed';
 import { useLegalStore } from '../store/useLegalStore';
@@ -33,6 +33,15 @@ export function DashboardView() {
       .filter((p) => p.status === 'Payé')
       .reduce((acc, p) => acc + p.amount, 0);
   const totalRemaining = Math.max(0, totalBilled - totalCollected);
+
+  const consultNewCount = db.consultations.filter((c) => c.status === 'Nouveau').length;
+  const consultPendingCount = db.consultations.filter((c) => c.status === 'Contacté').length;
+  const consultScheduledCount = db.consultations.filter(
+    (c) => c.status === 'Rendez-vous planifié'
+  ).length;
+  const consultConvertedCount = db.consultations.filter(
+    (c) => c.status === 'Converti en client'
+  ).length;
 
   return (
     <>
@@ -216,6 +225,77 @@ export function DashboardView() {
               ))}
             </tbody>
           </table>
+        </div>
+      </section>
+
+      {/* Demandes de consultation Widget */}
+      <section className="bg-surface border border-outline-subtle rounded-md p-5 shadow-sm flex flex-col gap-4">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <MessageSquareText className="w-4 h-4 text-primary shrink-0" />
+            <h2 className="font-title text-[15px] font-semibold text-on-surface">
+              {t('dash_consult_title')}
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => setActiveView('consultations')}
+            className="inline-flex items-center gap-1.5 font-label text-[12px] font-medium text-primary hover:underline cursor-pointer whitespace-nowrap"
+          >
+            <span>{t('see_all')}</span>
+            <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <button
+            type="button"
+            onClick={() => setActiveView('consultations')}
+            className="text-start p-3 rounded bg-surface-subtle border border-outline-subtle hover:border-primary transition-colors cursor-pointer"
+          >
+            <p className="font-label text-[12px] text-on-surface-variant">
+              {t('dash_consult_new')}
+            </p>
+            <p className="font-headline text-[22px] font-semibold text-primary tabular-nums mt-0.5">
+              {consultNewCount}
+            </p>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveView('consultations')}
+            className="text-start p-3 rounded bg-surface-subtle border border-outline-subtle hover:border-primary transition-colors cursor-pointer"
+          >
+            <p className="font-label text-[12px] text-on-surface-variant">
+              {t('dash_consult_pending')}
+            </p>
+            <p className="font-headline text-[22px] font-semibold text-warning tabular-nums mt-0.5">
+              {consultPendingCount}
+            </p>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveView('consultations')}
+            className="text-start p-3 rounded bg-surface-subtle border border-outline-subtle hover:border-primary transition-colors cursor-pointer"
+          >
+            <p className="font-label text-[12px] text-on-surface-variant">
+              {t('dash_consult_scheduled')}
+            </p>
+            <p className="font-headline text-[22px] font-semibold text-on-surface tabular-nums mt-0.5">
+              {consultScheduledCount}
+            </p>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveView('consultations')}
+            className="text-start p-3 rounded bg-surface-subtle border border-outline-subtle hover:border-primary transition-colors cursor-pointer"
+          >
+            <p className="font-label text-[12px] text-on-surface-variant">
+              {t('dash_consult_converted')}
+            </p>
+            <p className="font-headline text-[22px] font-semibold text-success tabular-nums mt-0.5">
+              {consultConvertedCount}
+            </p>
+          </button>
         </div>
       </section>
 

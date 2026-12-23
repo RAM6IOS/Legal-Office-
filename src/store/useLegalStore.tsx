@@ -4,11 +4,15 @@ import type {
   CabinetSettings,
   CaseStatus,
   Client,
+  ClientType,
+  ConsultationRequest,
+  ConsultationStatus,
   DocumentItem,
   HearingEvent,
   Lang,
   LegalCase,
   LegalDatabase,
+  LegalDomain,
   PaymentItem,
   PaymentStatus,
   TaskItem,
@@ -24,6 +28,46 @@ interface ToastState {
   message: string;
 }
 
+export interface ConvertConsultationPayload {
+  consultationId: string;
+  clientMode: 'new' | 'existing';
+  existingClientId?: string;
+  newClient?: {
+    name: string;
+    type: ClientType;
+    phone: string;
+    email: string;
+    address: string;
+    identifier: string;
+  };
+  caseMode: 'none' | 'new' | 'existing';
+  existingCaseId?: string;
+  newCase?: {
+    ref: string;
+    subject: string;
+    domain: LegalDomain;
+    court: string;
+    chamber?: string;
+    lawyer: string;
+    agreedFees: number;
+  };
+}
+
+export interface LinkCaseToConsultationPayload {
+  consultationId: string;
+  caseMode: 'new' | 'existing';
+  existingCaseId?: string;
+  newCase?: {
+    ref: string;
+    subject: string;
+    domain: LegalDomain;
+    court: string;
+    chamber?: string;
+    lawyer: string;
+    agreedFees: number;
+  };
+}
+
 interface LegalContextValue {
   db: LegalDatabase;
   lang: Lang;
@@ -35,13 +79,41 @@ interface LegalContextValue {
   setSelectedCaseId: (id: string | null) => void;
   selectedClientId: string | null;
   setSelectedClientId: (id: string | null) => void;
+  selectedConsultationId: string | null;
+  setSelectedConsultationId: (id: string | null) => void;
   toast: ToastState | null;
   showToast: (message: string) => void;
   openCaseByRef: (ref: string) => void;
   openClientByName: (name: string) => void;
+  openConsultationById: (id: string) => void;
   addClient: (payload: Omit<Client, 'id' | 'addedDate' | 'appointments' | 'history'>) => Client;
   updateClient: (id: string, patch: Partial<Client>) => void;
   deleteClient: (id: string) => void;
+  addConsultation: (
+    payload: Omit<
+      ConsultationRequest,
+      | 'id'
+      | 'history'
+      | 'convertedClientId'
+      | 'convertedClientName'
+      | 'linkedCaseId'
+      | 'linkedCaseRef'
+    >
+  ) => ConsultationRequest;
+  updateConsultationStatus: (id: string, status: ConsultationStatus) => void;
+  scheduleConsultation: (
+    id: string,
+    appointmentDate: string,
+    appointmentTime: string,
+    lawyer?: string
+  ) => void;
+  updateConsultationNotes: (id: string, internalNotes: string, outcome?: string) => void;
+  addConsultationHistory: (id: string, text: string) => void;
+  convertConsultationToClient: (
+    payload: ConvertConsultationPayload
+  ) => { client: Client | null; legalCase: LegalCase | null };
+  linkCaseToConsultation: (payload: LinkCaseToConsultationPayload) => LegalCase | null;
+  deleteConsultation: (id: string) => void;
   addCase: (
     payload: Omit<LegalCase, 'id' | 'openDate' | 'timeline' | 'collectedFees'> & {
       collectedFees?: number;
@@ -81,6 +153,9 @@ function loadInitialDb(): LegalDatabase {
     return {
       ...SEED_DATABASE,
       ...parsed,
+      consultations: Array.isArray(parsed.consultations)
+        ? parsed.consultations
+        : SEED_DATABASE.consultations,
       settings: { ...SEED_DATABASE.settings, ...(parsed.settings ?? {}) },
     };
   } catch {
@@ -102,6 +177,7 @@ function viewFromHash(): ViewRoute {
   const valid: ViewRoute[] = [
     'dashboard',
     'clients',
+    'consultations',
     'cases',
     'hearings',
     'agenda',
@@ -119,6 +195,7 @@ export function LegalProvider({ children }: { children: React.ReactNode }) {
   const [activeView, setActiveViewState] = useState<ViewRoute>(viewFromHash);
   const [selectedCaseId, setSelectedCaseId] = useState<string | null>(null);
   const [selectedClientId, setSelectedClientId] = useState<string | null>(null);
+  const [selectedConsultationId, setSelectedConsultationId] = useState<string | null>(null);
   const [toast, setToast] = useState<ToastState | null>(null);
 
   useEffect(() => {
@@ -154,6 +231,9 @@ export function LegalProvider({ children }: { children: React.ReactNode }) {
     }
     if (view !== 'clients') {
       setSelectedClientId(null);
+    }
+    if (view !== 'consultations') {
+      setSelectedConsultationId(null);
     }
     if (window.location.hash !== `#/${view}`) {
       window.history.pushState(null, '', `#/${view}`);
@@ -202,6 +282,13 @@ export function LegalProvider({ children }: { children: React.ReactNode }) {
     [db.clients]
   );
 
+  const openConsultationById = useCallback((id: string) => {
+    setActiveViewState('consultations');
+    window.history.pushState(null, '', '#/consultations');
+    setSelectedConsultationId(id);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
   const addClient = useCallback(
     (payload: Omit<Client, 'id' | 'addedDate' | 'appointments' | 'history'>) => {
       const client: Client = {
@@ -243,6 +330,481 @@ export function LegalProvider({ children }: { children: React.ReactNode }) {
       clients: prev.clients.filter((c) => c.id !== id),
     }));
     setSelectedClientId((prev) => (prev === id ? null : prev));
+  }, []);
+
+  const addConsultation = useCallback(
+    (
+      payload: Omit<
+        ConsultationRequest,
+        | 'id'
+        | 'history'
+        | 'convertedClientId'
+        | 'convertedClientName'
+        | 'linkedCaseId'
+        | 'linkedCaseRef'
+      >
+    ) => {
+      const formatDate = (iso?: string) => {
+        if (!iso) return '';
+        const parts = iso.split('-');
+        return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : iso;
+      };
+      const initialHistory = [
+        {
+          id: `ch-${Date.now()}`,
+          date: todayFr(),
+          text: payload.appointmentDate
+            ? `Demande enregistrée — RDV souhaité le ${formatDate(payload.appointmentDate)}${payload.appointmentTime ? ` à ${payload.appointmentTime}` : ''}`
+            : 'Demande de consultation enregistrée',
+          author: payload.assignedLawyer || 'Secrétariat',
+        },
+      ];
+      const consultation: ConsultationRequest = {
+        ...payload,
+        id: `cons-${Date.now()}`,
+        history: initialHistory,
+      };
+      setDb((prev) => ({
+        ...prev,
+        consultations: [consultation, ...prev.consultations],
+        activities: [
+          {
+            id: `act-${Date.now()}`,
+            title: 'Nouvelle consultation',
+            detail: `: ${consultation.fullName} · ${consultation.domain}`,
+            meta: `À l'instant · ${consultation.assignedLawyer || prev.settings.lawyerName}`,
+            highlight: true,
+          },
+          ...prev.activities.map((a) => ({ ...a, highlight: false })),
+        ].slice(0, 8),
+      }));
+      return consultation;
+    },
+    []
+  );
+
+  const updateConsultationStatus = useCallback((id: string, status: ConsultationStatus) => {
+    setDb((prev) => {
+      const target = prev.consultations.find((c) => c.id === id);
+      if (!target || target.status === status) return prev;
+      return {
+        ...prev,
+        consultations: prev.consultations.map((c) =>
+          c.id === id
+            ? {
+                ...c,
+                status,
+                history: [
+                  {
+                    id: `ch-${Date.now()}`,
+                    date: todayFr(),
+                    text: `Statut modifié → ${status}`,
+                    author: prev.settings.lawyerName,
+                  },
+                  ...c.history,
+                ],
+              }
+            : c
+        ),
+        activities: [
+          {
+            id: `act-${Date.now()}`,
+            title: 'Consultation mise à jour',
+            detail: `: ${target.fullName} → ${status}`,
+            meta: `À l'instant · ${prev.settings.lawyerName}`,
+            highlight: true,
+          },
+          ...prev.activities.map((a) => ({ ...a, highlight: false })),
+        ].slice(0, 8),
+      };
+    });
+  }, []);
+
+  const scheduleConsultation = useCallback(
+    (id: string, appointmentDate: string, appointmentTime: string, lawyer?: string) => {
+      const parts = appointmentDate.split('-');
+      const frDate = parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : appointmentDate;
+      setDb((prev) => {
+        const target = prev.consultations.find((c) => c.id === id);
+        if (!target) return prev;
+        const nextLawyer = lawyer || target.assignedLawyer || prev.settings.lawyerName;
+        const nextStatus: ConsultationStatus =
+          target.status === 'Converti en client' || target.status === 'Annulé'
+            ? target.status
+            : 'Rendez-vous planifié';
+        return {
+          ...prev,
+          consultations: prev.consultations.map((c) =>
+            c.id === id
+              ? {
+                  ...c,
+                  appointmentDate,
+                  appointmentTime,
+                  assignedLawyer: nextLawyer,
+                  status: nextStatus,
+                  history: [
+                    {
+                      id: `ch-${Date.now()}`,
+                      date: todayFr(),
+                      text: `Rendez-vous planifié le ${frDate}${appointmentTime ? ` à ${appointmentTime}` : ''} avec ${nextLawyer}`,
+                      author: prev.settings.lawyerName,
+                    },
+                    ...c.history,
+                  ],
+                }
+              : c
+          ),
+          activities: [
+            {
+              id: `act-${Date.now()}`,
+              title: 'Consultation planifiée',
+              detail: `: ${target.fullName} · ${frDate}${appointmentTime ? ` ${appointmentTime}` : ''}`,
+              meta: `À l'instant · ${nextLawyer}`,
+              highlight: true,
+            },
+            ...prev.activities.map((a) => ({ ...a, highlight: false })),
+          ].slice(0, 8),
+        };
+      });
+    },
+    []
+  );
+
+  const updateConsultationNotes = useCallback(
+    (id: string, internalNotes: string, outcome?: string) => {
+      setDb((prev) => ({
+        ...prev,
+        consultations: prev.consultations.map((c) =>
+          c.id === id
+            ? {
+                ...c,
+                internalNotes,
+                outcome: outcome !== undefined ? outcome : c.outcome,
+                history: [
+                  {
+                    id: `ch-${Date.now()}`,
+                    date: todayFr(),
+                    text: 'Notes internes / conclusion mises à jour',
+                    author: prev.settings.lawyerName,
+                  },
+                  ...c.history,
+                ],
+              }
+            : c
+        ),
+      }));
+    },
+    []
+  );
+
+  const addConsultationHistory = useCallback((id: string, text: string) => {
+    setDb((prev) => ({
+      ...prev,
+      consultations: prev.consultations.map((c) =>
+        c.id === id
+          ? {
+              ...c,
+              history: [
+                {
+                  id: `ch-${Date.now()}`,
+                  date: todayFr(),
+                  text,
+                  author: prev.settings.lawyerName,
+                },
+                ...c.history,
+              ],
+            }
+          : c
+      ),
+    }));
+  }, []);
+
+  const convertConsultationToClient = useCallback(
+    (payload: ConvertConsultationPayload) => {
+      const target = db.consultations.find((c) => c.id === payload.consultationId);
+      if (!target) return { client: null, legalCase: null };
+
+      const now = Date.now();
+      const appointmentNote = `${target.contactDate} · Consultation : ${target.reason}`;
+      let resultingClient: Client | null = null;
+      let isNewClient = false;
+
+      if (payload.clientMode === 'existing' && payload.existingClientId) {
+        const existing = db.clients.find((cl) => cl.id === payload.existingClientId);
+        if (existing) {
+          resultingClient = {
+            ...existing,
+            appointments: [appointmentNote, ...existing.appointments],
+            history: [
+              {
+                date: todayFr(),
+                text: `Consultation rattachée : ${target.reason} (${target.domain})`,
+              },
+              ...existing.history,
+            ],
+          };
+        }
+      }
+
+      if (!resultingClient && payload.newClient) {
+        isNewClient = true;
+        resultingClient = {
+          id: `cli-${now}`,
+          name: payload.newClient.name.trim(),
+          type: payload.newClient.type,
+          phone: payload.newClient.phone.trim(),
+          email: payload.newClient.email.trim(),
+          address: payload.newClient.address.trim() || 'Blida, Algérie',
+          identifier:
+            payload.newClient.identifier.trim() ||
+            (payload.newClient.type === 'Entreprise'
+              ? 'RC : En cours d’enregistrement'
+              : 'CIN : En attente'),
+          addedDate: todayFr(),
+          appointments: [appointmentNote],
+          history: [
+            {
+              date: todayFr(),
+              text: `Converti depuis une demande de consultation du ${target.contactDate} (${target.reason})`,
+            },
+          ],
+        };
+      }
+
+      if (!resultingClient) return { client: null, legalCase: null };
+
+      let resultingCase: LegalCase | null = null;
+      let isNewCase = false;
+
+      if (payload.caseMode === 'new' && payload.newCase) {
+        isNewCase = true;
+        const summaryParts = [
+          `Origine : Demande de consultation du ${target.contactDate}.`,
+          target.description ? `Exposé : ${target.description}` : '',
+          target.internalNotes ? `Notes : ${target.internalNotes}` : '',
+        ].filter(Boolean);
+        resultingCase = {
+          id: `case-${now + 1}`,
+          ref: payload.newCase.ref.trim(),
+          subject: payload.newCase.subject.trim(),
+          clientId: resultingClient.id,
+          clientName: resultingClient.name,
+          domain: payload.newCase.domain,
+          court: payload.newCase.court.trim(),
+          chamber: payload.newCase.chamber?.trim() || 'Section civile',
+          roleNumber: `2026/${Math.floor(1200 + Math.random() * 800)}`,
+          lawyer: payload.newCase.lawyer,
+          openDate: todayFr(),
+          nextHearing: 'À programmer',
+          status: 'Nouveau',
+          agreedFees: payload.newCase.agreedFees || 0,
+          collectedFees: 0,
+          internalNotes: summaryParts.join('\n'),
+          timeline: [
+            {
+              id: `tl-${now + 1}`,
+              date: todayFr(),
+              text: `Ouverture du dossier suite à la consultation du ${target.contactDate} (${target.reason})`,
+              author: payload.newCase.lawyer,
+            },
+          ],
+        };
+        resultingClient = {
+          ...resultingClient,
+          history: [
+            {
+              date: todayFr(),
+              text: `Dossier ${resultingCase.ref} ouvert suite à la consultation`,
+            },
+            ...resultingClient.history,
+          ],
+        };
+      } else if (payload.caseMode === 'existing' && payload.existingCaseId) {
+        const existingCase = db.cases.find((cs) => cs.id === payload.existingCaseId);
+        if (existingCase) {
+          resultingCase = {
+            ...existingCase,
+            timeline: [
+              {
+                id: `tl-${now + 1}`,
+                date: todayFr(),
+                text: `Consultation liée (${target.contactDate}) : ${target.reason}`,
+                author: db.settings.lawyerName,
+              },
+              ...existingCase.timeline,
+            ],
+          };
+        }
+      }
+
+      const historyMsg = resultingCase
+        ? `${isNewClient ? 'Converti en client' : 'Associé au client existant'} (${resultingClient.name}) et ${isNewCase ? 'nouveau dossier créé' : 'lié au dossier'} ${resultingCase.ref}`
+        : `${isNewClient ? 'Converti en client' : 'Associé au client existant'} (${resultingClient.name}) — aucun dossier créé`;
+
+      const finalClient = resultingClient;
+      const finalCase = resultingCase;
+
+      setDb((prev) => ({
+        ...prev,
+        clients: isNewClient
+          ? [finalClient, ...prev.clients]
+          : prev.clients.map((cl) => (cl.id === finalClient.id ? finalClient : cl)),
+        cases: finalCase
+          ? isNewCase
+            ? [finalCase, ...prev.cases]
+            : prev.cases.map((cs) => (cs.id === finalCase.id ? finalCase : cs))
+          : prev.cases,
+        consultations: prev.consultations.map((c) =>
+          c.id === target.id
+            ? {
+                ...c,
+                status: 'Converti en client',
+                convertedClientId: finalClient.id,
+                convertedClientName: finalClient.name,
+                linkedCaseId: finalCase?.id ?? c.linkedCaseId,
+                linkedCaseRef: finalCase?.ref ?? c.linkedCaseRef,
+                outcome:
+                  finalCase
+                    ? `Converti en client (${finalClient.name}) · Dossier ${finalCase.ref}.`
+                    : `Converti en client (${finalClient.name}).`,
+                history: [
+                  {
+                    id: `ch-${now + 2}`,
+                    date: todayFr(),
+                    text: historyMsg,
+                    author: prev.settings.lawyerName,
+                  },
+                  ...c.history,
+                ],
+              }
+            : c
+        ),
+        activities: [
+          {
+            id: `act-${now + 3}`,
+            title: 'Consultation convertie',
+            detail: `: ${finalClient.name}${finalCase ? ` · ${finalCase.ref}` : ''}`,
+            meta: `À l'instant · ${prev.settings.lawyerName}`,
+            highlight: true,
+          },
+          ...prev.activities.map((a) => ({ ...a, highlight: false })),
+        ].slice(0, 8),
+      }));
+
+      return { client: finalClient, legalCase: finalCase };
+    },
+    [db.cases, db.clients, db.consultations, db.settings.lawyerName]
+  );
+
+  const linkCaseToConsultation = useCallback(
+    (payload: LinkCaseToConsultationPayload) => {
+      const target = db.consultations.find((c) => c.id === payload.consultationId);
+      if (!target || !target.convertedClientId) return null;
+      const client = db.clients.find((cl) => cl.id === target.convertedClientId);
+      const now = Date.now();
+      let resultingCase: LegalCase | null = null;
+      let isNewCase = false;
+
+      if (payload.caseMode === 'new' && payload.newCase) {
+        isNewCase = true;
+        const summaryParts = [
+          `Origine : Demande de consultation du ${target.contactDate}.`,
+          target.description ? `Exposé : ${target.description}` : '',
+          target.internalNotes ? `Notes : ${target.internalNotes}` : '',
+        ].filter(Boolean);
+        resultingCase = {
+          id: `case-${now}`,
+          ref: payload.newCase.ref.trim(),
+          subject: payload.newCase.subject.trim(),
+          clientId: target.convertedClientId,
+          clientName: client?.name ?? target.convertedClientName ?? target.fullName,
+          domain: payload.newCase.domain,
+          court: payload.newCase.court.trim(),
+          chamber: payload.newCase.chamber?.trim() || 'Section civile',
+          roleNumber: `2026/${Math.floor(1200 + Math.random() * 800)}`,
+          lawyer: payload.newCase.lawyer,
+          openDate: todayFr(),
+          nextHearing: 'À programmer',
+          status: 'Nouveau',
+          agreedFees: payload.newCase.agreedFees || 0,
+          collectedFees: 0,
+          internalNotes: summaryParts.join('\n'),
+          timeline: [
+            {
+              id: `tl-${now}`,
+              date: todayFr(),
+              text: `Ouverture du dossier suite à la consultation du ${target.contactDate} (${target.reason})`,
+              author: payload.newCase.lawyer,
+            },
+          ],
+        };
+      } else if (payload.caseMode === 'existing' && payload.existingCaseId) {
+        const existing = db.cases.find((cs) => cs.id === payload.existingCaseId);
+        if (existing) {
+          resultingCase = {
+            ...existing,
+            timeline: [
+              {
+                id: `tl-${now}`,
+                date: todayFr(),
+                text: `Consultation liée (${target.contactDate}) : ${target.reason}`,
+                author: db.settings.lawyerName,
+              },
+              ...existing.timeline,
+            ],
+          };
+        }
+      }
+
+      if (!resultingCase) return null;
+      const finalCase = resultingCase;
+
+      setDb((prev) => ({
+        ...prev,
+        cases: isNewCase
+          ? [finalCase, ...prev.cases]
+          : prev.cases.map((cs) => (cs.id === finalCase.id ? finalCase : cs)),
+        consultations: prev.consultations.map((c) =>
+          c.id === target.id
+            ? {
+                ...c,
+                linkedCaseId: finalCase.id,
+                linkedCaseRef: finalCase.ref,
+                history: [
+                  {
+                    id: `ch-${now + 1}`,
+                    date: todayFr(),
+                    text: `${isNewCase ? 'Nouveau dossier créé et lié' : 'Dossier existant lié'} : ${finalCase.ref}`,
+                    author: prev.settings.lawyerName,
+                  },
+                  ...c.history,
+                ],
+              }
+            : c
+        ),
+        activities: [
+          {
+            id: `act-${now + 2}`,
+            title: isNewCase ? 'Nouveau dossier créé' : 'Dossier lié',
+            detail: `: ${finalCase.ref} · ${target.fullName}`,
+            meta: `À l'instant · ${prev.settings.lawyerName}`,
+            highlight: true,
+          },
+          ...prev.activities.map((a) => ({ ...a, highlight: false })),
+        ].slice(0, 8),
+      }));
+
+      return finalCase;
+    },
+    [db.cases, db.clients, db.consultations, db.settings.lawyerName]
+  );
+
+  const deleteConsultation = useCallback((id: string) => {
+    setDb((prev) => ({
+      ...prev,
+      consultations: prev.consultations.filter((c) => c.id !== id),
+    }));
+    setSelectedConsultationId((prev) => (prev === id ? null : prev));
   }, []);
 
   const addCase = useCallback(
@@ -521,6 +1083,7 @@ export function LegalProvider({ children }: { children: React.ReactNode }) {
     setDb(SEED_DATABASE);
     setSelectedCaseId(null);
     setSelectedClientId(null);
+    setSelectedConsultationId(null);
     showToast('Données de démonstration réinitialisées.');
   }, [showToast]);
 
@@ -536,13 +1099,24 @@ export function LegalProvider({ children }: { children: React.ReactNode }) {
       setSelectedCaseId,
       selectedClientId,
       setSelectedClientId,
+      selectedConsultationId,
+      setSelectedConsultationId,
       toast,
       showToast,
       openCaseByRef,
       openClientByName,
+      openConsultationById,
       addClient,
       updateClient,
       deleteClient,
+      addConsultation,
+      updateConsultationStatus,
+      scheduleConsultation,
+      updateConsultationNotes,
+      addConsultationHistory,
+      convertConsultationToClient,
+      linkCaseToConsultation,
+      deleteConsultation,
       addCase,
       updateCaseStatus,
       updateCaseNotes,
@@ -573,13 +1147,23 @@ export function LegalProvider({ children }: { children: React.ReactNode }) {
       setActiveView,
       selectedCaseId,
       selectedClientId,
+      selectedConsultationId,
       toast,
       showToast,
       openCaseByRef,
       openClientByName,
+      openConsultationById,
       addClient,
       updateClient,
       deleteClient,
+      addConsultation,
+      updateConsultationStatus,
+      scheduleConsultation,
+      updateConsultationNotes,
+      addConsultationHistory,
+      convertConsultationToClient,
+      linkCaseToConsultation,
+      deleteConsultation,
       addCase,
       updateCaseStatus,
       updateCaseNotes,

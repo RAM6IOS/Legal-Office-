@@ -3,6 +3,7 @@ export type Lang = 'fr' | 'ar';
 export type ViewRoute =
   | 'dashboard'
   | 'clients'
+  | 'consultations'
   | 'cases'
   | 'hearings'
   | 'agenda'
@@ -42,6 +43,13 @@ export type DocumentFormat = 'PDF' | 'DOCX' | 'JPG';
 export type PaymentStatus = 'Payé' | 'Partiel' | 'Impayé';
 
 export type PaymentMode = 'Virement bancaire' | 'Chèque' | 'Espèces';
+
+export type ConsultationStatus =
+  | 'Nouveau'
+  | 'Contacté'
+  | 'Rendez-vous planifié'
+  | 'Converti en client'
+  | 'Annulé';
 
 export interface Client {
   id: string;
@@ -160,8 +168,32 @@ export interface CabinetSettings {
   phone: string;
 }
 
+export interface ConsultationRequest {
+  id: string;
+  fullName: string;
+  phone: string;
+  email?: string;
+  address?: string;
+  contactDate: string; // DD/MM/YYYY
+  domain: LegalDomain;
+  reason: string;
+  description: string;
+  appointmentDate?: string; // YYYY-MM-DD
+  appointmentTime?: string; // HH:MM
+  internalNotes: string;
+  outcome: string;
+  status: ConsultationStatus;
+  assignedLawyer: string;
+  convertedClientId?: string;
+  convertedClientName?: string;
+  linkedCaseId?: string;
+  linkedCaseRef?: string;
+  history: TimelineEntry[];
+}
+
 export interface LegalDatabase {
   clients: Client[];
+  consultations: ConsultationRequest[];
   cases: LegalCase[];
   hearings: HearingEvent[];
   tasks: TaskItem[];

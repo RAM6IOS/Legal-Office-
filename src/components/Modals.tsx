@@ -7,6 +7,7 @@ import {
   PAYMENT_MODES,
   PAYMENT_STATUSES,
   TASK_PRIORITIES,
+  todayFr,
 } from '../data/seed';
 import { useLegalStore } from '../store/useLegalStore';
 import type {
@@ -80,6 +81,8 @@ export function GlobalModals({
       return <NewCaseModal onClose={onClose} />;
     case 'new-client':
       return <NewClientModal onClose={onClose} />;
+    case 'new-consultation':
+      return <NewConsultationModal onClose={onClose} />;
     case 'new-hearing':
       return <NewHearingModal onClose={onClose} />;
     case 'new-task':
@@ -382,6 +385,270 @@ function NewClientModal({ onClose }: { onClose: () => void }) {
             className="px-4 py-2 rounded bg-primary text-on-primary hover:bg-primary-hover font-label text-[13px] font-medium cursor-pointer"
           >
             Enregistrer le client
+          </button>
+        </div>
+      </form>
+    </ModalShell>
+  );
+}
+
+function NewConsultationModal({ onClose }: { onClose: () => void }) {
+  const { db, addConsultation, openConsultationById, showToast } = useLegalStore();
+
+  const [fullName, setFullName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
+  const [address, setAddress] = useState('');
+  const [contactDate, setContactDate] = useState(todayFr());
+  const [domain, setDomain] = useState<LegalDomain>('Droit civil');
+  const [reason, setReason] = useState('');
+  const [description, setDescription] = useState('');
+  const [appointmentDate, setAppointmentDate] = useState('');
+  const [appointmentTime, setAppointmentTime] = useState('');
+  const [assignedLawyer, setAssignedLawyer] = useState(db.settings.lawyerName);
+  const [internalNotes, setInternalNotes] = useState('');
+  const [outcome, setOutcome] = useState('');
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const created = addConsultation({
+      fullName: fullName.trim(),
+      phone: phone.trim(),
+      email: email.trim(),
+      address: address.trim(),
+      contactDate: contactDate.trim() || todayFr(),
+      domain,
+      reason: reason.trim(),
+      description: description.trim(),
+      appointmentDate: appointmentDate.trim(),
+      appointmentTime: appointmentTime.trim(),
+      internalNotes: internalNotes.trim(),
+      outcome: outcome.trim(),
+      status: appointmentDate.trim() ? 'Rendez-vous planifié' : 'Nouveau',
+      assignedLawyer,
+    });
+    onClose();
+    openConsultationById(created.id);
+    showToast('Nouvelle demande de consultation enregistrée.');
+  };
+
+  return (
+    <ModalShell
+      title="Nouvelle demande de consultation"
+      onClose={onClose}
+      maxWidth="max-w-2xl"
+    >
+      <form onSubmit={handleSubmit} className="p-5 flex flex-col gap-5">
+        {/* Section 1: Informations du demandeur */}
+        <div className="flex flex-col gap-3">
+          <h3 className="font-title text-[14px] font-semibold text-on-surface border-b border-outline-subtle pb-1.5">
+            Informations du client / prospect
+          </h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label className="flex flex-col gap-1">
+              <span className="font-label text-[13px] font-medium text-on-surface">
+                Nom complet <span className="text-error">*</span>
+              </span>
+              <input
+                type="text"
+                required
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="Ex. Yacine Brahimi"
+                className="rounded border border-outline-subtle px-3 py-2 text-[14px] focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+              />
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="font-label text-[13px] font-medium text-on-surface">
+                Téléphone <span className="text-error">*</span>
+              </span>
+              <input
+                type="tel"
+                required
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="+213 550 00 00 00"
+                className="rounded border border-outline-subtle px-3 py-2 font-mono text-[12px] focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+              />
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="font-label text-[13px] font-medium text-on-surface">
+                E-mail <span className="text-on-surface-variant font-normal">(optionnel)</span>
+              </span>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="contact@exemple.dz"
+                className="rounded border border-outline-subtle px-3 py-2 text-[14px] focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+              />
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="font-label text-[13px] font-medium text-on-surface">
+                Adresse <span className="text-on-surface-variant font-normal">(optionnel)</span>
+              </span>
+              <input
+                type="text"
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+                placeholder="Ex. Boufarik, Blida"
+                className="rounded border border-outline-subtle px-3 py-2 text-[14px] focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+              />
+            </label>
+          </div>
+        </div>
+
+        {/* Section 2: Détails de la consultation */}
+        <div className="flex flex-col gap-3">
+          <h3 className="font-title text-[14px] font-semibold text-on-surface border-b border-outline-subtle pb-1.5">
+            Détails de la consultation
+          </h3>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <label className="flex flex-col gap-1">
+              <span className="font-label text-[13px] font-medium text-on-surface">
+                Date de contact
+              </span>
+              <input
+                type="text"
+                required
+                value={contactDate}
+                onChange={(e) => setContactDate(e.target.value)}
+                placeholder="JJ/MM/AAAA"
+                className="rounded border border-outline-subtle px-3 py-2 font-mono text-[12px] focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+              />
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="font-label text-[13px] font-medium text-on-surface">
+                Domaine juridique
+              </span>
+              <select
+                value={domain}
+                onChange={(e) => setDomain(e.target.value as LegalDomain)}
+                className="rounded border border-outline-subtle px-3 py-2 text-[13px] bg-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+              >
+                {LEGAL_DOMAINS.map((d) => (
+                  <option key={d} value={d}>
+                    {d}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="font-label text-[13px] font-medium text-on-surface">
+                Avocat référent
+              </span>
+              <select
+                value={assignedLawyer}
+                onChange={(e) => setAssignedLawyer(e.target.value)}
+                className="rounded border border-outline-subtle px-3 py-2 text-[13px] bg-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+              >
+                {LAWYERS.filter((l) => l !== 'Secrétariat').map((l) => (
+                  <option key={l} value={l}>
+                    {l}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <label className="flex flex-col gap-1">
+            <span className="font-label text-[13px] font-medium text-on-surface">
+              Motif de consultation <span className="text-error">*</span>
+            </span>
+            <input
+              type="text"
+              required
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              placeholder="Ex. Contestation de partage successoral"
+              className="rounded border border-outline-subtle px-3 py-2 text-[14px] focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+            />
+          </label>
+
+          <label className="flex flex-col gap-1">
+            <span className="font-label text-[13px] font-medium text-on-surface">
+              Description de la demande
+            </span>
+            <textarea
+              rows={2}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Résumé des faits et de l’objet de la consultation..."
+              className="rounded border border-outline-subtle px-3 py-2 text-[13px] focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+            />
+          </label>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label className="flex flex-col gap-1">
+              <span className="font-label text-[13px] font-medium text-on-surface">
+                Date de rendez-vous souhaitée
+              </span>
+              <input
+                type="date"
+                value={appointmentDate}
+                onChange={(e) => setAppointmentDate(e.target.value)}
+                className="rounded border border-outline-subtle px-3 py-2 font-mono text-[12px] focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+              />
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="font-label text-[13px] font-medium text-on-surface">
+                Heure souhaitée
+              </span>
+              <input
+                type="time"
+                value={appointmentTime}
+                onChange={(e) => setAppointmentTime(e.target.value)}
+                className="rounded border border-outline-subtle px-3 py-2 font-mono text-[12px] focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+              />
+            </label>
+          </div>
+
+          <label className="flex flex-col gap-1">
+            <span className="font-label text-[13px] font-medium text-on-surface">
+              Notes internes de l’avocat
+            </span>
+            <textarea
+              rows={2}
+              value={internalNotes}
+              onChange={(e) => setInternalNotes(e.target.value)}
+              placeholder="Pièces à demander, points de vigilance (confidentiel)..."
+              className="rounded border border-outline-subtle px-3 py-2 text-[13px] focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+            />
+          </label>
+
+          <label className="flex flex-col gap-1">
+            <span className="font-label text-[13px] font-medium text-on-surface">
+              Issue / conclusion de la consultation
+            </span>
+            <input
+              type="text"
+              value={outcome}
+              onChange={(e) => setOutcome(e.target.value)}
+              placeholder="Ex. En attente de premier contact téléphonique"
+              className="rounded border border-outline-subtle px-3 py-2 text-[13px] focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+            />
+          </label>
+        </div>
+
+        <p className="font-body text-[12px] text-on-surface-variant bg-surface-subtle border border-outline-subtle rounded px-3 py-2">
+          Aucun dossier juridique n’est créé automatiquement à l’enregistrement d’une demande. La
+          conversion en client et l’ouverture éventuelle d’un dossier s’effectuent depuis la fiche
+          détaillée.
+        </p>
+
+        <div className="pt-3 border-t border-outline-subtle flex justify-end gap-2">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-4 py-2 rounded border border-outline-subtle font-label text-[13px] font-medium text-on-surface hover:bg-surface-subtle cursor-pointer"
+          >
+            Annuler
+          </button>
+          <button
+            type="submit"
+            className="px-4 py-2 rounded bg-primary text-on-primary hover:bg-primary-hover font-label text-[13px] font-medium cursor-pointer"
+          >
+            Enregistrer la demande
           </button>
         </div>
       </form>
