@@ -196,8 +196,8 @@ export function Layout({ children, onOpenModal }: LayoutProps) {
 
       {/* Persistent Left Sidebar */}
       <aside
-        className={`fixed inset-y-0 start-0 z-40 w-64 shrink-0 min-h-screen bg-surface border-e border-outline-subtle flex flex-col justify-between transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
-          sidebarOpen ? 'translate-x-0' : '-translate-x-full rtl:translate-x-full'
+        className={`fixed inset-y-0 start-0 z-40 w-64 shrink-0 min-h-screen bg-surface border-e border-outline-subtle flex flex-col justify-between transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 lg:rtl:translate-x-0 ${
+          sidebarOpen ? 'translate-x-0' : 'max-lg:-translate-x-full max-lg:rtl:translate-x-full'
         }`}
       >
         <div className="flex flex-col overflow-y-auto">
